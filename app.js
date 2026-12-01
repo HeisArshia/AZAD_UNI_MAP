@@ -703,3 +703,22 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
+
+
+// نمایش پیام وضعیت اتصال به اینترنت برای اطلاع‌رسانی در زمان قطع یا وصل شدن وای‌فای دانشگاه
+function syncNetworkStatus(showOnlineMsg = false) {
+  if (!navigator.onLine) {
+    // پیام آفلاین را طولانی‌تر نگه می‌داریم تا کاربر بداند کاشی‌های جدید یا مسیریابی زنده ممکن است محدود باشند
+    toast('در حالت آفلاین هستید؛ از اطلاعات و نقشه کش‌شده استفاده می‌شود.', 5000);
+  } else if (showOnlineMsg) {
+    // فقط وقتی اتصال از حالت قطع به وصل برگردد پیام اتصال مجدد می‌دهیم
+    toast('اتصال اینترنت برقرار شد.', 2500);
+  }
+}
+
+// هنگام باز شدن صفحه، اگر کاربر از قبل آفلاین باشد فوراً اطلاع می‌دهیم
+syncNetworkStatus(false);
+
+// گوش دادن به تغییر وضعیت اینترنت در مرورگر
+addEventListener('offline', () => syncNetworkStatus(false));
+addEventListener('online', () => syncNetworkStatus(true));
