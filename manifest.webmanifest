@@ -1,18 +1,20 @@
 {
   "name": "راهنمای نقشه دانشگاه آزاد اسلامی کرمان",
   "short_name": "نقشه دانشگاه",
-  "lang": "fa",
-  "dir": "rtl",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
   "background_color": "#072329",
   "theme_color": "#0a2e36",
   "icons": [
     {
-      "src": "photos/vorodi_asli.jpg",
+      "src": "icons/icon-192.png",  
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",  
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/png"
     }
   ]
 }
