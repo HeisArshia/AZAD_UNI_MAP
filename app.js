@@ -395,9 +395,9 @@ function drawBoundsMask() {
       [b.getSouth() - pad, b.getWest() - pad], [b.getSouth() - pad, b.getEast() + pad],
       [b.getNorth() + pad, b.getEast() + pad], [b.getNorth() + pad, b.getWest() - pad]
     ];
-    L.polygon([outer, BOUNDS], { stroke: false, fillColor: '#072329', fillOpacity: .62, interactive: false }).addTo(map);
+   L.polygon([outer, BOUNDS], { renderer: polyRenderer, stroke: false, fillColor: '#072329', fillOpacity: .62, interactive: false }).addTo(map);
   }
-  L.polygon(BOUNDS, { color: '#f59e0b', weight: 2, dashArray: '6 6', fill: false, interactive: false }).addTo(map);
+  L.polygon(BOUNDS, { renderer: polyRenderer, color: '#f59e0b', weight: 2, dashArray: '6 6', fill: false, interactive: false }).addTo(map);
 }
 
 /* ---------- چرخش نقشه (مثل گوگل‌مپ) ---------- */
@@ -530,10 +530,11 @@ function fitAll() {
 function bootMap() {
   const CAN_ROTATE = hasRotate();
   map = L.map('map', {
-    zoomControl: false, zoomSnap: .5, maxZoom: 21, preferCanvas: true, maxBoundsViscosity: 1,
+    zoomControl: false, zoomSnap: .5, maxZoom: 21, preferCanvas: true, maxBoundsViscosity: 0.4,
     // چرخش نقشه (افزونه‌ی leaflet-rotate؛ اگر بارگذاری نشود نقشه بدون چرخش کار می‌کند)
     rotate: CAN_ROTATE, bearing: 0, touchRotate: true, shiftKeyRotate: true, rotateControl: false
   });
+  const polyRenderer = L.canvas({ padding: 0.5 });
   L.control.zoom({ position: 'bottomleft' }).addTo(map);
   fitAll();
   applyBounds();
@@ -554,7 +555,7 @@ function bootMap() {
     const parts = [];
     if (it.poly) {
       const c = CATS[it.cat].c;
-      const pg = L.polygon(it.poly, { color: c, weight: 3, fillColor: c, fillOpacity: .28 });
+      const pg = L.polygon(it.poly, { renderer: L.svg(), color: c, weight: 3, fillColor: c, fillOpacity: .28 });
       pg.on('click', () => select(it.id));
       parts.push(pg);
     }
@@ -573,7 +574,7 @@ function bootMap() {
     it._g = L.layerGroup(parts);
   });
 
-  map.on('zoomend', () => { updLabels(); syncPins(); });
+  map.on('moveend zoomend rotateend', () => { updLabels(); syncPins(); });
   updLabels();
   map.on('click', () => setSheetOpen(false));
   apply();
