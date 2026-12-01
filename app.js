@@ -529,11 +529,11 @@ function fitAll() {
 
 function bootMap() {
   const CAN_ROTATE = hasRotate();
-  map = L.map('map', {
-    zoomControl: false, zoomSnap: .5, maxZoom: 21, preferCanvas: true, maxBoundsViscosity: 1,
-    // چرخش نقشه (افزونه‌ی leaflet-rotate؛ اگر بارگذاری نشود نقشه بدون چرخش کار می‌کند)
+ map = L.map('map', {
+    zoomControl: false, zoomSnap: .5, maxZoom: 21, preferCanvas: true, maxBoundsViscosity: 0.35,
     rotate: CAN_ROTATE, bearing: 0, touchRotate: true, shiftKeyRotate: true, rotateControl: false
   });
+  const polyRenderer = L.canvas({ padding: 0.5 });
   L.control.zoom({ position: 'bottomleft' }).addTo(map);
   fitAll();
   applyBounds();
@@ -573,7 +573,7 @@ function bootMap() {
     it._g = L.layerGroup(parts);
   });
 
-  map.on('zoomend', () => { updLabels(); syncPins(); });
+  map.on('moveend zoomend rotate', () => { updLabels(); syncPins(); });
   updLabels();
   map.on('click', () => setSheetOpen(false));
   apply();
