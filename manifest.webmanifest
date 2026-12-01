@@ -5,6 +5,22 @@
   "display": "standalone",
   "background_color": "#072329",
   "theme_color": "#0a2e36",
+  "screenshots": [
+   {
+     "src": "icons/screen-wide.png",
+     "sizes": "1280x720",
+     "type": "image/png",
+     "form_factor": "wide",
+     "label": "نمای دسکتاپ نقشه دانشگاه"
+   },
+   {
+     "src": "icons/screen-mobile.png",
+     "sizes": "390x844",
+     "type": "image/png",
+     "form_factor": "narrow",
+     "label": "نمای موبایل نقشه دانشگاه"
+   }
+  ],
   "icons": [
     {
       "src": "icons/icon-192.png",  
