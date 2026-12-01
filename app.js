@@ -389,6 +389,7 @@ function applyBounds() {
 
 function drawBoundsMask() {
   if (!HAS_BOUNDS) return;
+  const polyRenderer = L.canvas({ padding: 0.5 });
   if (BOUNDS_MASK) {
     const b = L.latLngBounds(BOUNDS), pad = 0.25;
     const outer = [
