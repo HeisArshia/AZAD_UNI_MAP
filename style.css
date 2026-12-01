@@ -26,7 +26,7 @@ button{cursor:pointer}
 :focus-visible{outline:2.5px solid var(--sun);outline-offset:2px}
 
 .app{position:relative;width:100%;height:100%;height:100dvh;overflow:hidden}
-#map{position:absolute;inset:0;z-index:1;direction:ltr;background:#13262b}
+#map{position:absolute;inset:0;z-index:1;direction:ltr;background:#13262b;touch-action: none;}
 .leaflet-container{font-family:'Vazirmatn','IRANSans',Tahoma,sans-serif !important}
 .leaflet-control-attribution{
   direction:ltr;font-size:10px;
