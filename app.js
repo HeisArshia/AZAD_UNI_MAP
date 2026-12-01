@@ -250,7 +250,6 @@ function select(id) {
     apply();
     setSelClass(id, true);
     if (map) {
-      const off = isMobile() ? window.innerHeight * 0.24 : 0;
       if (it.poly) {
         map.fitBounds(L.latLngBounds(it.poly), {
           maxZoom: 18,
@@ -258,8 +257,12 @@ function select(id) {
           paddingBottomRight: [30, isMobile() ? window.innerHeight * 0.66 : 30]
         });
       } else {
-        map.setView(it.ll, Math.max(map.getZoom(), 18.5), { animate: true });
-        if (off) map.once('moveend', () => map.panBy([0, off], { animate: true }));
+        // با fitBounds و حاشیه، پین بالای پنل می‌نشیند و با چرخش نقشه هم درست می‌ماند
+        map.fitBounds(L.latLngBounds([it.ll, it.ll]), {
+          maxZoom: Math.max(map.getZoom(), 18.5),
+          paddingTopLeft: [30, 110],
+          paddingBottomRight: [isMobile() ? 30 : 410, isMobile() ? window.innerHeight * 0.66 : 30]
+        });
       }
     }
     setSheetOpen(true);
@@ -397,6 +400,73 @@ function drawBoundsMask() {
   L.polygon(BOUNDS, { color: '#f59e0b', weight: 2, dashArray: '6 6', fill: false, interactive: false }).addTo(map);
 }
 
+/* ---------- چرخش نقشه (مثل گوگل‌مپ) ---------- */
+const hasRotate = () => !!(window.L && L.Map && L.Map.prototype.setBearing);
+// حالت آزمایشی: روی فایل محلی یا localhost یا با ?debug پیام‌های فنی نشان داده می‌شود
+const DEV = location.protocol === 'file:' || location.hostname === 'localhost' || /[?&]debug/.test(location.search);
+
+function updCompass() {
+  const b = Math.round(map.getBearing());
+  $('compass').firstElementChild.style.transform = 'rotate(' + b + 'deg)';
+  $('compass').classList.toggle('on', b % 360 !== 0);
+}
+
+let bearingToken = 0;
+// چرخش نرم به اندازه‌ی delta درجه (مثبت = ساعت‌گرد)
+function animateBearing(delta, ms = 260) {
+  const from = map.getBearing();
+  const id = ++bearingToken;
+  const set = v => map.setBearing(((v % 360) + 360) % 360);
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { set(from + delta); updCompass(); return; }
+  const t0 = performance.now();
+  const step = now => {
+    if (id !== bearingToken) return;
+    const k = Math.min(1, (now - t0) / ms);
+    set(from + delta * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(step); else updCompass();
+  };
+  requestAnimationFrame(step);
+}
+
+function resetNorth() {
+  const b = ((map.getBearing() + 180) % 360 + 360) % 360 - 180; // -180 تا 180
+  if (b !== 0) animateBearing(-b);
+}
+
+// کامپیوتر: دکمه‌ی راست ماوس یا Ctrl + کشیدن (مثل گوگل‌مپ). Shift + کشیدن را خود افزونه انجام می‌دهد.
+function setupMouseRotate() {
+  const el = map.getContainer();
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  let rot = null;
+  el.addEventListener('mousedown', e => {
+    if (!(e.button === 2 || (e.button === 0 && e.ctrlKey))) return;
+    e.preventDefault();
+    e.stopPropagation(); // نگذار Leaflet این کشیدن را جابه‌جایی نقشه حساب کند
+    bearingToken++;
+    rot = { x: e.clientX, b: map.getBearing() };
+    el.classList.add('rotating');
+  }, true);
+  window.addEventListener('mousemove', e => {
+    if (!rot) return;
+    map.setBearing((((rot.b + (e.clientX - rot.x) * 0.4) % 360) + 360) % 360);
+  });
+  window.addEventListener('mouseup', () => {
+    if (!rot) return;
+    rot = null;
+    el.classList.remove('rotating');
+  });
+}
+
+function setupCompass() {
+  $('rotbar').hidden = false;
+  $('compass').onclick = resetNorth;
+  $('rotL').onclick = () => animateBearing(-15);
+  $('rotR').onclick = () => animateBearing(15);
+  map.on('rotate', updCompass);
+  setupMouseRotate();
+  updCompass();
+}
+
 /* ---------- نقشه و لایه‌ها ---------- */
 const BASE = {
   sat: {
@@ -458,7 +528,12 @@ function fitAll() {
 }
 
 function bootMap() {
-  map = L.map('map', { zoomControl: false, zoomSnap: .5, maxZoom: 21, preferCanvas: true, maxBoundsViscosity: 1 });
+  const CAN_ROTATE = hasRotate();
+  map = L.map('map', {
+    zoomControl: false, zoomSnap: .5, maxZoom: 21, preferCanvas: true, maxBoundsViscosity: 1,
+    // چرخش نقشه (افزونه‌ی leaflet-rotate؛ اگر بارگذاری نشود نقشه بدون چرخش کار می‌کند)
+    rotate: CAN_ROTATE, bearing: 0, touchRotate: true, shiftKeyRotate: true, rotateControl: false
+  });
   L.control.zoom({ position: 'bottomleft' }).addTo(map);
   fitAll();
   applyBounds();
@@ -503,8 +578,19 @@ function bootMap() {
   map.on('click', () => setSheetOpen(false));
   apply();
   if (sel !== null) setSelClass(sel, true);
+  if (CAN_ROTATE) setupCompass();
   setTimeout(() => { introDone = true; }, introDelay + 900);
-  setTimeout(() => toast('برای دیدن مکان‌های بیشتر نقشه را زوم کنید یا از جست‌وجو و دسته‌بندی‌ها استفاده کنید.', 4800), introDelay + 1300);
+  if (!CAN_ROTATE) console.warn('چرخش نقشه غیرفعال است: افزونه‌ی leaflet-rotate بارگذاری نشد. فایل lib/leaflet-rotate.js را بگذارید.');
+  setTimeout(() => {
+    if (!CAN_ROTATE && DEV) {
+      toast('چرخش نقشه فعال نشد: افزونه‌ی leaflet-rotate بارگذاری نشد. فایل lib/leaflet-rotate.js را کنار index.html بگذارید.', 10000);
+      return;
+    }
+    toast(
+      'برای دیدن مکان‌های بیشتر نقشه را زوم کنید یا از جست‌وجو و دسته‌بندی‌ها استفاده کنید.' +
+      (CAN_ROTATE ? ' برای چرخاندن: دو انگشت، یا در کامپیوتر دکمه‌ی راست ماوس / Ctrl + کشیدن.' : ''),
+      CAN_ROTATE ? 7000 : 4800);
+  }, introDelay + 1300);
 
   $('fit').onclick = () => { select(null); setSheetOpen(false); fitAll(); };
 
@@ -555,11 +641,13 @@ renderList();
 
 /* ---------- بارگذاری Leaflet با سرورهای پشتیبان ---------- */
 const CSS = [
+  'lib/leaflet.css',
   'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
 ];
 const JS = [
+  'lib/leaflet.js',
   'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
@@ -574,12 +662,32 @@ function loadCSS(i) {
   document.head.appendChild(l);
 }
 
+// افزونه‌ی چرخش باید قبل از ساخته شدن نقشه بارگذاری شود. اگر نشد، نقشه بدون چرخش ادامه می‌دهد.
+const ROTATE_JS = [
+  'lib/leaflet-rotate.js',
+  'https://cdn.jsdelivr.net/npm/leaflet-rotate@0.2.8/dist/leaflet-rotate.js',
+  'https://fastly.jsdelivr.net/npm/leaflet-rotate@0.2.8/dist/leaflet-rotate.js',
+  'https://gcore.jsdelivr.net/npm/leaflet-rotate@0.2.8/dist/leaflet-rotate.js',
+  'https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate.js'
+];
+
+function loadRotate(i) {
+  if (hasRotate() || i >= ROTATE_JS.length) return bootMap();
+  const s = document.createElement('script');
+  // اگر سرور کند بود، منتظر نمی‌مانیم و بدون چرخش ادامه می‌دهیم (بارگذاری دوباره‌ی افزونه خطرناک است)
+  const to = setTimeout(() => { s.onload = s.onerror = null; bootMap(); }, 8000);
+  s.onload = () => { clearTimeout(to); loadRotate(i + 1); };
+  s.onerror = () => { clearTimeout(to); s.remove(); loadRotate(i + 1); };
+  s.src = ROTATE_JS[i];
+  document.head.appendChild(s);
+}
+
 function loadJS(i) {
-  if (window.L) return bootMap();
+  if (window.L) return loadRotate(0);
   if (i >= JS.length) { $('fail').classList.add('show'); return; }
   const s = document.createElement('script');
   const to = setTimeout(() => { s.onload = s.onerror = null; s.remove(); loadJS(i + 1); }, 3500);
-  s.onload = () => { clearTimeout(to); window.L ? bootMap() : loadJS(i + 1); };
+  s.onload = () => { clearTimeout(to); window.L ? loadRotate(0) : loadJS(i + 1); };
   s.onerror = () => { clearTimeout(to); s.remove(); loadJS(i + 1); };
   s.src = JS[i];
   document.head.appendChild(s);
@@ -587,3 +695,11 @@ function loadJS(i) {
 
 loadCSS(0);
 loadJS(0);
+// ثبت Service Worker برای کارکرد آفلاین و کش کردن فایل‌ها و کاشی‌های نقشه در اینترنت ضعیف دانشگاه
+// (فقط روی HTTPS یا localhost کار می‌کند و روی file:// اجرا نمی‌شود)
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  addEventListener('load', () => {
+    // بعد از لود شدن کامل صفحه، sw.js را ثبت می‌کنیم تا مزاحم شروع سریع نقشه نشود
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
