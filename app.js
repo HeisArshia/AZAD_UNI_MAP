@@ -628,6 +628,87 @@ function bootMap() {
 }
 
 /* ---------- رویدادهای رابط کاربری ---------- */
+
+
+
+
+const navToolsWrap = $('navToolsWrap');
+const toggleNavToolsBtn = $('toggleNavToolsBtn');
+
+if (navToolsWrap && toggleNavToolsBtn) {
+  navToolsWrap.classList.add('collapsed');
+  toggleNavToolsBtn.setAttribute('aria-expanded', 'false');
+
+  toggleNavToolsBtn.onclick = e => {
+    e.stopPropagation();
+    const isCollapsed = navToolsWrap.classList.toggle('collapsed');
+    toggleNavToolsBtn.setAttribute('aria-expanded', String(!isCollapsed));
+  };
+}
+
+
+
+/* ---------- جمع کردن منو در دسکتاپ و کشیدن به پایین در موبایل ---------- */
+const desktopToggleBtn = $('toggleDesktopPanelBtn');
+if (desktopToggleBtn) {
+  desktopToggleBtn.onclick = () => {
+    const p = $('panel');
+    const isCollapsed = p.classList.toggle('collapsed');
+    document.body.classList.toggle('panel-collapsed', isCollapsed);
+    desktopToggleBtn.setAttribute('aria-expanded', String(!isCollapsed));
+    const lbl = desktopToggleBtn.querySelector('.dt-label');
+    if (lbl) lbl.textContent = isCollapsed ? 'باز کردن منو' : 'بستن منو';
+    setTimeout(() => map && map.invalidateSize(), 360);
+  };
+}
+
+const sheetHeader = $('sheetHeader') || document.querySelector('.sheet-header');
+if (sheetHeader) {
+  let startY = 0;
+  let currentDy = 0;
+  let tracking = false;
+
+  sheetHeader.addEventListener('touchstart', e => {
+    if (!isMobile()) return;
+    // اگر انگشت روی دکمه‌ی بستن یا فیلد ورودی لمس شد، درگ شروع نشود
+    if (e.target.closest('#closeSheetBtn, input')) return;
+    const p = $('panel');
+    if (!p || !p.classList.contains('open')) return;
+
+    startY = e.touches[0].clientY;
+    currentDy = 0;
+    tracking = true;
+    p.classList.add('dragging');
+  }, { passive: true });
+
+  sheetHeader.addEventListener('touchmove', e => {
+    if (!tracking || !isMobile()) return;
+    const dy = e.touches[0].clientY - startY;
+    currentDy = Math.max(0, dy);
+    const p = $('panel');
+    if (currentDy > 0) {
+      e.preventDefault();
+      p.style.transform = `translateY(${currentDy}px)`;
+    }
+  }, { passive: false });
+
+  const endDrag = () => {
+    if (!tracking || !isMobile()) return;
+    tracking = false;
+    const p = $('panel');
+    p.classList.remove('dragging');
+    p.style.transform = '';
+
+    if (currentDy > 90) {
+      setSheetOpen(false);
+    }
+    currentDy = 0;
+  };
+
+  sheetHeader.addEventListener('touchend', endDrag);
+  sheetHeader.addEventListener('touchcancel', endDrag);
+}
+
 $('q').oninput = e => { query = e.target.value.trim(); apply(); };
 $('openSheetBtn').onclick = () => { setSheetOpen(true); setTimeout(() => $('q').focus(), 200); };
 $('closeSheetBtn').onclick = () => setSheetOpen(false);
