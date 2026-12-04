@@ -1053,181 +1053,187 @@ function sync3DPins() {
 
 
 
-function init3DMap() {
-  if (!window.maplibregl) {
-    toast('کتابخانه‌ی MapLibre بارگذاری نشد.');
-    return;
-  }
+// function init3DMap() {
+//   if (!window.maplibregl) {
+//     toast('کتابخانه‌ی MapLibre بارگذاری نشد.');
+//     return;
+//   }
 
-  map3d = new maplibregl.Map({
-    container: 'map3d',
-    style: {
-      version: 8,
-      sources: {
-        satellite: {
-          type: 'raster',
-          tiles: ['https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}'],
-          tileSize: 256
-        }
-      },
-      layers: [
-        { id: 'satellite-layer', type: 'raster', source: 'satellite' }
-      ]
-    },
-    center: [57.077542, 30.242867],
-    zoom: 16,
-    pitch: 60,
-    bearing: -20,
-    maxZoom: 19,
-    minZoom: 14,
-    interactive: true,
-    dragPan: true,
-    dragRotate: true,
-    scrollZoom: true,
-    touchZoomRotate: true
-  });
+//   map3d = new maplibregl.Map({
+//     container: 'map3d',
+//     style: {
+//       version: 8,
+//       sources: {
+//         satellite: {
+//           type: 'raster',
+//           tiles: ['https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}'],
+//           tileSize: 256
+//         }
+//       },
+//       layers: [
+//         { id: 'satellite-layer', type: 'raster', source: 'satellite' }
+//       ]
+//     },
+//     center: [57.077542, 30.242867],
+//     zoom: 16,
+//     pitch: 60,
+//     bearing: -20,
+//     maxZoom: 19,
+//     minZoom: 14,
+//     interactive: true,
+//     dragPan: true,
+//     dragRotate: true,
+//     scrollZoom: true,
+//     touchZoomRotate: true
+//   });
 
-  map3d.dragPan.enable();
-  map3d.on('moveend', sync3DPins);
-  map3d.on('zoomend', sync3DPins);
+//   map3d.dragPan.enable();
+//   map3d.on('moveend', sync3DPins);
+//   map3d.on('zoomend', sync3DPins);
 
-  map3d.on('load', () => {
-    sync3DPins();
+//   map3d.on('load', () => {
+//     sync3DPins();
 
-    fetch('university_buildings.geojson')
-      .then(res => {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      })
-      .then(data => {
-        const feats = Array.isArray(data.features) ? data.features : [];
-        const isPoly = f => f.geometry && (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon');
+//     fetch('university_buildings.geojson')
+//       .then(res => {
+//         if (!res.ok) throw new Error('HTTP ' + res.status);
+//         return res.json();
+//       })
+//       .then(data => {
+//         const feats = Array.isArray(data.features) ? data.features : [];
+//         const isPoly = f => f.geometry && (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon');
 
-        const grounds = feats.filter(f => {
-          const p = f.properties || {};
-          return isPoly(f) && (p.amenity === 'university' || p.amenity === 'college' || p.landuse === 'education');
-        });
+//         const grounds = feats.filter(f => {
+//           const p = f.properties || {};
+//           return isPoly(f) && (p.amenity === 'university' || p.amenity === 'college' || p.landuse === 'education');
+//         });
 
-        const greenPolys = feats.filter(f => {
-          const p = f.properties || {};
-          return isPoly(f) && (
-            ['park', 'garden', 'nature_reserve'].includes(p.leisure) ||
-            ['grass', 'forest', 'meadow', 'recreation_ground'].includes(p.landuse) ||
-            ['wood', 'scrub', 'grassland', 'tree_row'].includes(p.natural)
-          );
-        });
+//         const greenPolys = feats.filter(f => {
+//           const p = f.properties || {};
+//           return isPoly(f) && (
+//             ['park', 'garden', 'nature_reserve'].includes(p.leisure) ||
+//             ['grass', 'forest', 'meadow', 'recreation_ground'].includes(p.landuse) ||
+//             ['wood', 'scrub', 'grassland', 'tree_row'].includes(p.natural)
+//           );
+//         });
 
-        const treePoints = feats.filter(f => {
-          const p = f.properties || {};
-          return f.geometry && f.geometry.type === 'Point' && p.natural === 'tree';
-        });
+//         const treePoints = feats.filter(f => {
+//           const p = f.properties || {};
+//           return f.geometry && f.geometry.type === 'Point' && p.natural === 'tree';
+//         });
 
-        const buildings = feats.filter(f => f.properties && f.properties.building);
-        const roads = feats.filter(f => f.properties && f.properties.highway);
+//         const buildings = feats.filter(f => f.properties && f.properties.building);
+//         const roads = feats.filter(f => f.properties && f.properties.highway);
 
-        if (grounds.length > 0) {
-          map3d.addSource('grounds', {
-            type: 'geojson',
-            data: { type: 'FeatureCollection', features: grounds }
-          });
-          map3d.addLayer({
-            id: 'grounds-layer',
-            type: 'fill',
-            source: 'grounds',
-            paint: {
-              'fill-color': '#93c5fd',
-              'fill-opacity': 0.22
-            }
-          });
-        }
+//         if (grounds.length > 0) {
+//           map3d.addSource('grounds', {
+//             type: 'geojson',
+//             data: { type: 'FeatureCollection', features: grounds }
+//           });
+//           map3d.addLayer({
+//             id: 'grounds-layer',
+//             type: 'fill',
+//             source: 'grounds',
+//             paint: {
+//               'fill-color': '#93c5fd',
+//               'fill-opacity': 0.22
+//             }
+//           });
+//         }
 
-        if (greenPolys.length > 0) {
-          map3d.addSource('green-areas', {
-            type: 'geojson',
-            data: { type: 'FeatureCollection', features: greenPolys }
-          });
-          map3d.addLayer({
-            id: 'green-areas-layer',
-            type: 'fill',
-            source: 'green-areas',
-            paint: {
-              'fill-color': '#22c55e',
-              'fill-opacity': 0.45
-            }
-          });
-        }
+//         if (greenPolys.length > 0) {
+//           map3d.addSource('green-areas', {
+//             type: 'geojson',
+//             data: { type: 'FeatureCollection', features: greenPolys }
+//           });
+//           map3d.addLayer({
+//             id: 'green-areas-layer',
+//             type: 'fill',
+//             source: 'green-areas',
+//             paint: {
+//               'fill-color': '#22c55e',
+//               'fill-opacity': 0.45
+//             }
+//           });
+//         }
 
-        if (roads.length > 0) {
-          map3d.addSource('roads', {
-            type: 'geojson',
-            data: { type: 'FeatureCollection', features: roads }
-          });
-          map3d.addLayer({
-            id: 'roads-layer',
-            type: 'line',
-            source: 'roads',
-            paint: {
-              'line-color': '#ffffff',
-              'line-width': 2,
-              'line-opacity': 0.8
-            }
-          });
-        }
+//         if (roads.length > 0) {
+//           map3d.addSource('roads', {
+//             type: 'geojson',
+//             data: { type: 'FeatureCollection', features: roads }
+//           });
+//           map3d.addLayer({
+//             id: 'roads-layer',
+//             type: 'line',
+//             source: 'roads',
+//             paint: {
+//               'line-color': '#ffffff',
+//               'line-width': 2,
+//               'line-opacity': 0.8
+//             }
+//           });
+//         }
 
-        if (treePoints.length > 0) {
-          map3d.addSource('trees', {
-            type: 'geojson',
-            data: { type: 'FeatureCollection', features: treePoints }
-          });
-          map3d.addLayer({
-            id: 'trees-layer',
-            type: 'circle',
-            source: 'trees',
-            paint: {
-              'circle-radius': 4,
-              'circle-color': '#15803d',
-              'circle-stroke-color': '#dcfce7',
-              'circle-stroke-width': 1,
-              'circle-opacity': 0.9
-            }
-          });
-        }
+//         if (treePoints.length > 0) {
+//           map3d.addSource('trees', {
+//             type: 'geojson',
+//             data: { type: 'FeatureCollection', features: treePoints }
+//           });
+//           map3d.addLayer({
+//             id: 'trees-layer',
+//             type: 'circle',
+//             source: 'trees',
+//             paint: {
+//               'circle-radius': 4,
+//               'circle-color': '#15803d',
+//               'circle-stroke-color': '#dcfce7',
+//               'circle-stroke-width': 1,
+//               'circle-opacity': 0.9
+//             }
+//           });
+//         }
 
-        if (buildings.length > 0) {
-          map3d.addSource('buildings', {
-            type: 'geojson',
-            data: { type: 'FeatureCollection', features: buildings }
-          });
-          map3d.addLayer({
-            id: '3d-buildings',
-            type: 'fill-extrusion',
-            source: 'buildings',
-            paint: {
-              'fill-extrusion-color': '#e8b4b8',
-              'fill-extrusion-height': [
-                'case',
-                ['has', 'height'],
-                ['to-number', ['get', 'height']],
-                ['has', 'building:levels'],
-                ['*', ['to-number', ['get', 'building:levels']], 3.5],
-                12
-              ],
-              'fill-extrusion-opacity': 0.85,
-              'fill-extrusion-base': 0,
-              'fill-extrusion-vertical-gradient': true
-            }
-          });
-        }
-      })
-      .catch(err => console.error('Could not load GeoJSON:', err));
-  });
+//         if (buildings.length > 0) {
+//           map3d.addSource('buildings', {
+//             type: 'geojson',
+//             data: { type: 'FeatureCollection', features: buildings }
+//           });
+//           map3d.addLayer({
+//             id: '3d-buildings',
+//             type: 'fill-extrusion',
+//             source: 'buildings',
+//             paint: {
+//               'fill-extrusion-color': '#e8b4b8',
+//               'fill-extrusion-height': [
+//                 'case',
+//                 ['has', 'height'],
+//                 ['to-number', ['get', 'height']],
+//                 ['has', 'building:levels'],
+//                 ['*', ['to-number', ['get', 'building:levels']], 3.5],
+//                 12
+//               ],
+//               'fill-extrusion-opacity': 0.85,
+//               'fill-extrusion-base': 0,
+//               'fill-extrusion-vertical-gradient': true
+//             }
+//           });
+//         }
+//       })
+//       .catch(err => console.error('Could not load GeoJSON:', err));
+//   });
 
-  map3d.addControl(new maplibregl.NavigationControl(), 'top-right');
-}
+//   map3d.addControl(new maplibregl.NavigationControl(), 'top-right');
+// }
 
 
 
 // Fix 3D map size when window resizes
+
+
+
+
+
+
 window.addEventListener('resize', () => {
   if (map3d) map3d.resize();
 });

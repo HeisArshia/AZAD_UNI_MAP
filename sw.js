@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'azad-map-v6';
+const CACHE_VERSION = 'azad-map-v6.1';
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const TILE_CACHE = `tiles-${CACHE_VERSION}`;
 
@@ -8,6 +8,7 @@ const CORE_ASSETS = [
   './style.css',
   './app.js',
   './data.js',
+  './map3d-style.js',
   './bounds.js',
   './manifest.webmanifest',
   './lib/leaflet.css',

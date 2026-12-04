@@ -125,6 +125,7 @@ header{
 
 
 .nav-tools-wrap.collapsed .nav-tools-toggle {
+  margin-right: 10px;
   margin-top: -13px;
 }
 
