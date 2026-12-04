@@ -19,6 +19,7 @@ button{cursor:pointer}
 .stats b{color:var(--sun)}
 .sp{flex:1}
 .btn{border:0;border-radius:11px;padding:9px 14px;font-weight:700;font-size:13px;background:#e4ecec;color:var(--ink)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
 .btn.pri{background:var(--sun);color:var(--ink-deep)}
 .btn.dark{background:var(--ink);color:#fff}
 .btn.danger{background:#fee2e2;color:var(--danger)}
@@ -32,6 +33,9 @@ main{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:16px;max-widt
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
 .listcol{display:flex;flex-direction:column;gap:10px;align-self:start;position:sticky;top:64px;max-height:calc(100vh - 80px)}
 .listcol input[type=search]{width:100%;height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap}
+.filter-row button{flex:1;border:1px solid var(--line);background:#f8fafc;border-radius:9px;padding:5px 8px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.filter-row button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 ul.items{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:3px}
 .item{display:flex;gap:10px;align-items:center;width:100%;text-align:right;border:1px solid transparent;background:transparent;border-radius:12px;padding:7px 8px}
 .item:hover{background:#f1f5f5}
@@ -42,11 +46,12 @@ ul.items{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:0;di
 .tag{display:inline-block;border-radius:99px;padding:1px 8px;font-size:10.5px;font-weight:700;margin-right:4px}
 .tag.new{background:#dcfce7;color:#166534}
 .tag.nod{background:#fef3c7;color:#92400e}
+.tag.ind{background:#e0f2fe;color:#0369a1}
 .editcol{display:flex;flex-direction:column;gap:16px;min-width:0}
 .field{margin-bottom:13px}
 .field label{display:block;font-weight:700;font-size:12.5px;margin-bottom:5px}
-.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:#fff}
-.field textarea{min-height:140px;line-height:1.9;resize:vertical}
+.field input[type=text],.field input:not([type]),.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:#fff}
+.field textarea{min-height:120px;line-height:1.9;resize:vertical}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px #0b353d22}
 .hint{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.8}
 .warn{color:var(--danger);font-weight:600}
@@ -56,6 +61,61 @@ ul.items{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:0;di
 .emojis button:hover{background:#f1f5f5}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .empty{text-align:center;color:var(--muted);padding:40px 10px;line-height:2}
+
+/* بخش امکانات داخلی و افزودن مستقیم اتاق در ساختمان */
+.subbox{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:13px}
+.subbox-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.subbox-head b{font-size:13px;color:var(--ink)}
+.chk-label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;cursor:pointer;user-select:none}
+.chk-label input{width:17px;height:17px;accent-color:var(--ink)}
+.qr-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:8px 10px;background:#eef2ff;border-radius:10px;font-size:12px}
+.qr-bar code{direction:ltr;word-break:break-all;color:#1e3a8a;font-weight:700}
+
+.quick-room-form{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin-top:8px}
+.quick-room-grid{display:grid;grid-template-columns:130px 95px 1fr 1fr;gap:8px;align-items:end}
+.quick-room-grid label{display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;color:var(--muted)}
+.quick-room-grid input{width:100%;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:12.5px}
+.quick-room-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+.floor-presets{display:flex;gap:4px;flex-wrap:wrap}
+.floor-presets button{border:1px solid var(--line);background:#f1f5f5;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;color:var(--ink)}
+.floor-presets button:hover{background:#e2e8f0}
+
+.floor-ed-group{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.floor-ed-title{font-size:12px;font-weight:800;color:var(--ink);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between}
+.room-list{display:flex;flex-direction:column;gap:6px}
+.room-item{display:grid;grid-template-columns:75px 105px 1fr 1fr auto;gap:6px;align-items:center;background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:5px}
+.room-item input{padding:5px 7px !important;border-radius:7px !important;font-size:12px;background:#fff}
+.room-item .r-btns{display:flex;gap:4px}
+@media(max-width:720px){.quick-room-grid,.room-item{grid-template-columns:1fr 1fr}}
+
+/* مودال و صفحه چاپ برچسب QR */
+.qr-modal{position:fixed;inset:0;z-index:2500;background:rgba(7,35,41,.65);backdrop-filter:blur(4px);display:none;overflow:auto;padding:20px}
+.qr-modal.open{display:block}
+.qr-sheet{max-width:1080px;margin:0 auto;background:#fff;border-radius:20px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.qr-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.qr-toolbar h2{margin:0;font-size:16px;font-weight:800;margin-left:auto}
+.qr-toolbar select,.qr-toolbar input{border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12.5px;background:#fff}
+.qr-pick-list{display:flex;flex-wrap:wrap;gap:6px;max-height:110px;overflow:auto;padding:8px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+.qr-pick-list[hidden]{display:none}
+.qr-pick-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:11.5px;cursor:pointer}
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.sticker{border:1.5px dashed #94a3b8;border-radius:16px;padding:14px;text-align:center;background:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;break-inside:avoid;page-break-inside:avoid}
+.sticker-head{font-size:10.5px;font-weight:700;color:var(--ink);background:#f1f5f9;padding:3px 9px;border-radius:999px}
+.sticker canvas{width:140px;height:140px;image-rendering:pixelated}
+.sticker b{font-size:13.5px;line-height:1.4;color:var(--text)}
+.sticker small{font-size:11px;color:var(--muted);line-height:1.4}
+.sticker code{font-size:10px;direction:ltr;color:#334155;word-break:break-all;background:#f8fafc;padding:3px 6px;border-radius:6px;max-width:100%}
+
+@media print{
+  body>*:not(.qr-modal){display:none !important}
+  .qr-modal{position:static;background:none;padding:0;overflow:visible;display:block !important}
+  .qr-sheet{box-shadow:none;border-radius:0;padding:0;max-width:none}
+  .qr-toolbar,.qr-pick-list{display:none !important}
+  .qr-grid{grid-template-columns:repeat(3,1fr);gap:10px}
+  .sticker{border:1px solid #cbd5e1;border-radius:12px;padding:10px}
+  .sticker canvas{width:120px;height:120px}
+}
+
 #mapbox{position:relative;height:420px;border-radius:14px;overflow:hidden;background:#13262b}
 #map{position:absolute;inset:0;direction:ltr}
 #mapfail{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:#fff;padding:20px;line-height:2;z-index:500}
@@ -80,6 +140,7 @@ ul.items{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:0;di
   <span class="stats" id="stats"></span>
   <span class="dirty" id="dirty" hidden>تغییرات دانلود نشده</span>
   <span class="sp"></span>
+  <button class="btn ghost" id="openQrModalBtn">چاپ برچسب‌های QR</button>
   <button class="btn ghost" id="copy">کپی data.js</button>
   <button class="btn pri" id="download">دانلود data.js آماده</button>
 </div>
@@ -91,7 +152,12 @@ ul.items{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:0;di
 
 <main>
   <section class="card listcol">
-    <input type="search" id="search" placeholder="جست‌وجو در مکان‌ها..." aria-label="جست‌وجو">
+    <input type="search" id="search" placeholder="جست‌وجو در مکان‌ها و اتاق‌ها..." aria-label="جست‌وجو">
+    <div class="filter-row" id="typeFilter">
+      <button type="button" data-f="all" class="on">همه</button>
+      <button type="button" data-f="outdoor">ساختمان‌ها</button>
+      <button type="button" data-f="indoor">اتاق‌های داخلی</button>
+    </div>
     <button class="btn dark" id="add">+ افزودن مکان جدید</button>
     <ul class="items" id="items"></ul>
   </section>
@@ -101,17 +167,90 @@ ul.items{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:0;di
       <div class="empty" id="noSel">یک مکان را از فهرست انتخاب کنید یا «افزودن مکان جدید» را بزنید.</div>
       <form id="form" hidden onsubmit="return false">
         <div class="row2">
-          <div class="field"><label for="fName">نام مکان</label><input id="fName" autocomplete="off"></div>
+          <div class="field"><label for="fName">نام مکان یا اتاق</label><input id="fName" autocomplete="off"></div>
           <div class="field"><label for="fCat">دسته‌بندی</label><select id="fCat"></select></div>
         </div>
+
+        <div class="subbox">
+          <div class="subbox-head">
+            <label class="chk-label">
+              <input type="checkbox" id="fIndoor">
+              <span>مکان داخلی است (بدون پین روی نقشه، قابل جست‌وجو و باز شدن با QR)</span>
+            </label>
+          </div>
+          <div class="row2">
+            <div class="field" style="margin-bottom:0">
+              <label for="fSlug">شناسه لینک QR / Slug (اختیاری)</label>
+              <input id="fSlug" dir="ltr" style="text-align:left" placeholder="مثلاً: fani-305" autocomplete="off">
+            </div>
+            <div class="field" style="margin-bottom:0" id="parentBldWrap">
+              <label for="fParentBld">کپی مختصات از ساختمان</label>
+              <select id="fParentBld"><option value="">انتخاب ساختمان برای کپی مختصات...</option></select>
+            </div>
+          </div>
+          <div class="qr-bar" id="qrBar" hidden>
+            <span>لینک QR:</span>
+            <code id="qrPreview"></code>
+            <button type="button" class="btn sm dark" id="copyQrBtn">کپی لینک QR</button>
+          </div>
+        </div>
+
+        <!-- فرم مستقیم افزودن و دسته‌بندی طبقات و اتاق‌های ساختمان -->
+        <div class="subbox" id="buildingRoomsBox">
+          <div class="subbox-head">
+            <b>🚪 طبقات و اتاق‌های داخل این ساختمان</b>
+          </div>
+          <div class="hint" style="margin-top:0">طبقه و مشخصات اتاق را همین‌جا وارد کنید تا هم دکمه (چیپ) داخل کارت ساختمان ساخته شود و هم صفحه‌ی اختصاصی و لینک QR اتاق در فهرست اضافه شود.</div>
+
+          <div class="quick-room-form">
+            <div class="quick-room-grid">
+              <div>
+                <label for="qrFloorIn">طبقه</label>
+                <input id="qrFloorIn" list="floorSuggestions" placeholder="مثلاً: طبقه اول">
+                <datalist id="floorSuggestions">
+                  <option value="زیرزمین">
+                  <option value="طبقه همکف">
+                  <option value="طبقه اول">
+                  <option value="طبقه دوم">
+                  <option value="طبقه سوم">
+                </datalist>
+              </div>
+              <div>
+                <label for="qrCodeIn">کد / شماره</label>
+                <input id="qrCodeIn" placeholder="A1 یا 1001">
+              </div>
+              <div>
+                <label for="qrTitleIn">عنوان اتاق</label>
+                <input id="qrTitleIn" placeholder="مثلاً: کلاس A1 یا آزمایشگاه">
+              </div>
+              <div>
+                <label for="qrNoteIn">راهنمای مسیر (اختیاری)</label>
+                <input id="qrNoteIn" placeholder="راهروی شرقی، سمت راست">
+              </div>
+            </div>
+            <div class="quick-room-foot">
+              <div class="floor-presets" id="floorPresets">
+                <button type="button" data-fl="زیرزمین">زیرزمین</button>
+                <button type="button" data-fl="طبقه همکف">همکف</button>
+                <button type="button" data-fl="طبقه اول">طبقه ۱</button>
+                <button type="button" data-fl="طبقه دوم">طبقه ۲</button>
+                <button type="button" data-fl="طبقه سوم">طبقه ۳</button>
+              </div>
+              <button type="button" class="btn sm dark" id="quickAddRoomBtn">+ افزودن اتاق به ساختمان</button>
+            </div>
+          </div>
+
+          <div id="roomList"></div>
+        </div>
+
         <div class="field">
           <label for="fDesc">توضیحات (هر خط یک مورد)</label>
-          <textarea id="fDesc" placeholder="مثلاً:&#10;دارای ۳ طبقه&#10;کلاس‌های تئوری در طبقه اول&#10;ساعت کاری ۸ تا ۱۶"></textarea>
+          <textarea id="fDesc" placeholder="مثلاً:&#10;طبقه سوم، راهروی شرقی&#10;کلاس‌های تئوری&#10;ساعت کاری ۸ تا ۱۶"></textarea>
           <div class="hint">هر خط در نقشه به‌صورت یک نقطه‌ی جدا نمایش داده می‌شود. نیازی به گیومه یا ویرگول نیست.</div>
         </div>
         <div class="field">
           <label for="fTags">برچسب‌های جست‌وجو (اختیاری)</label>
-          <input id="fTags" placeholder="مثلاً: شهریه، وام، پریز برق" autocomplete="off">
+          <input id="fTags" placeholder="مثلاً: ۳۰۵، آزمایشگاه، شهریه، وام" autocomplete="off">
           <div class="hint">با ویرگول جدا کنید. این کلمات در نقشه دیده نمی‌شوند ولی در جست‌وجو پیدا می‌شوند.</div>
         </div>
         <div class="field">
@@ -156,7 +295,7 @@ ul.items{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:0;di
     <div class="card help">
       <b>روش کار</b>
       <ol>
-        <li>مکان‌ها را اضافه، ویرایش یا حذف کنید.</li>
+        <li>مکان‌ها یا اتاق‌های داخلی را اضافه، ویرایش یا حذف کنید.</li>
         <li>روی «دانلود data.js آماده» بزنید.</li>
         <li>فایل دانلود‌شده را جایگزین <code>data.js</code> کنار <code>index.html</code> کنید و صفحه‌ی نقشه را دوباره باز کنید.</li>
       </ol>
@@ -164,6 +303,28 @@ ul.items{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:0;di
     </div>
   </section>
 </main>
+
+<!-- مودال چاپ برچسب‌های QR -->
+<div class="qr-modal" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+  <div class="qr-sheet">
+    <div class="qr-toolbar">
+      <h2 id="qrModalTitle">🖨️ برچسب‌های QR قابل چاپ</h2>
+      <select id="qrScope" aria-label="انتخاب محدوده برچسب‌ها">
+        <option value="indoor">فقط اتاق‌های داخلی (Indoor)</option>
+        <option value="selected">فقط مورد انتخاب‌شده</option>
+        <option value="custom">انتخاب دستی موارد</option>
+        <option value="all">همه‌ی مکان‌ها و اتاق‌ها</option>
+      </select>
+      <input id="qrHeaderText" type="text" value="نقشه دانشگاه آزاد کرمان" aria-label="عنوان بالای برچسب" style="width:190px">
+      <input id="qrBaseUrl" type="text" dir="ltr" aria-label="آدرس پایه index.html" style="width:240px;text-align:left">
+      <button type="button" class="btn pri" id="doPrintQrBtn">چاپ / ذخیره PDF</button>
+      <button type="button" class="btn" id="closeQrModalBtn">بستن</button>
+    </div>
+    <div class="qr-pick-list" id="qrPickList" hidden></div>
+    <div class="qr-grid" id="qrGrid"></div>
+  </div>
+</div>
+
 <div id="toast" role="status"></div>
 
 <script src="data.js"></script>
@@ -178,7 +339,8 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const strip=it=>{const o=clone(it);delete o._new;return o};
 
 let items=clone(DATA).map(it=>({tags:[],...it}));
-let sel=null,dirty=false,map=null,layerG=null,pickMode=false;
+let sel=null,dirty=false,map=null,layerG=null,pickMode=false,listFilter='all';
+const customQrSet=new Set();
 const center0=[DATA.reduce((a,d)=>a+d.ll[0],0)/DATA.length,DATA.reduce((a,d)=>a+d.ll[1],0)/DATA.length];
 
 function toast(m,ms=2600){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),ms)}
@@ -188,9 +350,9 @@ function touch(){
   updStats();
 }
 function updStats(){
+  const ind=items.filter(i=>i.indoor).length;
   const nod=items.filter(i=>!i.desc.length).length;
-  const nop=items.filter(i=>!i.photo).length;
-  $('stats').innerHTML=`${fa(items.length)} مکان، <b>${fa(nod)}</b> بدون توضیح، <b>${fa(nop)}</b> بدون عکس`;
+  $('stats').innerHTML=`${fa(items.length)} مورد (${fa(ind)} داخلی)، <b>${fa(nod)}</b> بدون توضیح`;
   $('dirty').hidden=!dirty;
 }
 function distKm(a,b){const R=6371,t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
@@ -207,15 +369,129 @@ function parseLL(s){
 function renderList(){
   const q=norm($('search').value.trim());
   const ul=$('items');ul.innerHTML='';
-  const vis=items.filter(it=>!q||norm(it.name+' '+CATS[it.cat]?.n).includes(q));
+  const vis=items.filter(it=>{
+    if(listFilter==='indoor'&&!it.indoor)return false;
+    if(listFilter==='outdoor'&&it.indoor)return false;
+    if(!q)return true;
+    return norm(it.name+' '+(it.slug||'')+' '+(CATS[it.cat]?.n||'')+' '+(it.tags||[]).join(' ')).includes(q);
+  });
   if(!vis.length){ul.innerHTML='<li class="empty">موردی پیدا نشد.</li>';return}
   vis.forEach(it=>{
     const li=document.createElement('li'),b=document.createElement('button');
     b.className='item'+(it===sel?' on':'');b.type='button';
     b.style.setProperty('--c',(CATS[it.cat]?.c||'#999')+'55');
-    b.innerHTML=`<span class="ic">${esc(iconOf(it))}</span><span><b>${esc(it.name||'بدون نام')}${it._new?'<span class="tag new">جدید</span>':''}</b><small>${esc(CATS[it.cat]?.n||'')}${it.desc.length?'':'<span class="tag nod">بدون توضیح</span>'}</small></span>`;
+    const tags=(it._new?'<span class="tag new">جدید</span>':'')
+      +(it.indoor?'<span class="tag ind">داخلی</span>':'')
+      +(it.rooms&&it.rooms.length?`<span class="tag new">${fa(it.rooms.length)} اتاق</span>`:'');
+    b.innerHTML=`<span class="ic">${esc(iconOf(it))}</span><span><b>${esc(it.name||'بدون نام')}${tags}</b><small>${esc(CATS[it.cat]?.n||'')}${it.slug?' • '+esc(it.slug):''}${it.desc.length?'':'<span class="tag nod">بدون توضیح</span>'}</small></span>`;
     b.onclick=()=>select(it,true);
     li.appendChild(b);ul.appendChild(li);
+  });
+}
+
+document.querySelectorAll('#typeFilter button').forEach(btn=>{
+  btn.onclick=()=>{
+    listFilter=btn.dataset.f;
+    document.querySelectorAll('#typeFilter button').forEach(x=>x.classList.toggle('on',x===btn));
+    renderList();
+  };
+});
+
+/* ---------- parent building selector & floor-grouped room chips ---------- */
+function refreshParentBuildings(){
+  const s=$('fParentBld');
+  const cur=s.value;
+  s.innerHTML='<option value="">انتخاب ساختمان برای کپی مختصات...</option>';
+  items.forEach((it,idx)=>{
+    if(it.indoor||it===sel)return;
+    const o=document.createElement('option');
+    o.value=idx;
+    o.textContent=it.name||'بدون نام';
+    s.appendChild(o);
+  });
+  s.value=cur;
+}
+
+function getPlaceUrl(it,idx){
+  const base=($('qrBaseUrl')&&$('qrBaseUrl').value.trim())||location.href.replace(/[^/]*$/,'index.html');
+  const param=it.slug||String(idx);
+  const sep=base.includes('?')?'&':'?';
+  return `${base}${sep}place=${encodeURIComponent(param)}`;
+}
+
+function updateQrBar(){
+  const slug=(sel&&sel.slug||'').trim();
+  const bar=$('qrBar');
+  if(!sel||!slug){bar.hidden=true;return}
+  bar.hidden=false;
+  const idx=items.indexOf(sel);
+  $('qrPreview').textContent=getPlaceUrl(sel,idx);
+}
+
+function renderRoomChipsEditor(){
+  const box=$('buildingRoomsBox');
+  const list=$('roomList');
+  list.innerHTML='';
+  if(!sel||sel.indoor){box.hidden=true;return}
+  box.hidden=false;
+  const rooms=sel.rooms||[];
+  if(!rooms.length){
+    list.innerHTML='<div class="hint" style="margin-top:8px">هنوز اتاقی برای این ساختمان ثبت نشده است. از فرم بالا اولین اتاق را اضافه کنید.</div>';
+    return;
+  }
+
+  const groups=new Map();
+  rooms.forEach((r,idx)=>{
+    const fl=(r.floor||'سایر طبقات').trim();
+    if(!groups.has(fl))groups.set(fl,[]);
+    groups.get(fl).push({r,idx});
+  });
+
+  groups.forEach((entries,floorName)=>{
+    const grp=document.createElement('div');
+    grp.className='floor-ed-group';
+    grp.innerHTML=`<div class="floor-ed-title"><span>${esc(floorName)} (${fa(entries.length)})</span></div>`;
+    const rList=document.createElement('div');
+    rList.className='room-list';
+
+    entries.forEach(({r,idx})=>{
+      const row=document.createElement('div');
+      row.className='room-item';
+      row.innerHTML=`
+        <input placeholder="کد (A1)" value="${esc(r.code||'')}" aria-label="کد اتاق">
+        <input placeholder="طبقه" value="${esc(r.floor||'')}" aria-label="طبقه">
+        <input placeholder="عنوان اتاق" value="${esc(r.name||'')}" aria-label="نام اتاق">
+        <input placeholder="توضیح کوتاه" value="${esc(r.note||'')}" aria-label="توضیح">
+        <div class="r-btns">
+          <button type="button" class="btn sm" title="ویرایش کامل رکورد داخلی">ویرایش</button>
+          <button type="button" class="btn sm danger" title="حذف اتاق">×</button>
+        </div>
+      `;
+      const inputs=row.querySelectorAll('input');
+      inputs[0].oninput=e=>{r.code=e.target.value.trim();touch()};
+      inputs[1].onchange=e=>{r.floor=e.target.value.trim()||'سایر طبقات';touch();renderRoomChipsEditor()};
+      inputs[2].oninput=e=>{r.name=e.target.value;touch()};
+      inputs[3].oninput=e=>{r.note=e.target.value;touch()};
+      const [openBtn,delBtn]=row.querySelectorAll('button');
+      openBtn.onclick=()=>{
+        const match=items.find(x=>x.indoor&&(
+          (r.slug&&x.slug===r.slug)||
+          (r.code&&x.slug&&x.slug.endsWith('-'+r.code))||
+          (r.code&&x.name.includes(r.code))
+        ));
+        if(match)select(match,true);
+        else toast('رکورد داخلی مستقلی برای این اتاق پیدا نشد.');
+      };
+      delBtn.onclick=()=>{
+        sel.rooms.splice(idx,1);
+        if(!sel.rooms.length)delete sel.rooms;
+        touch();renderRoomChipsEditor();renderList();
+      };
+      rList.appendChild(row);
+    });
+
+    grp.appendChild(rList);
+    list.appendChild(grp);
   });
 }
 
@@ -231,12 +507,17 @@ function fillForm(){
   $('noSel').hidden=has;$('form').hidden=!has;$('pick').disabled=!has;
   if(!has)return;
   $('fName').value=sel.name;$('fCat').value=sel.cat;
+  $('fIndoor').checked=!!sel.indoor;
+  $('fSlug').value=sel.slug||'';
   $('fDesc').value=sel.desc.join('\n');
   $('fTags').value=(sel.tags||[]).join('، ');
   $('fLL').value=sel.ll[0]+', '+sel.ll[1];
   $('fIcon').value=sel.icon||'';$('fIcon').placeholder=iconOf({...sel,icon:''});
   $('fPhoto').value=sel.photo||'';showPhoto();
   $('polyNote').hidden=!sel.poly;
+  refreshParentBuildings();
+  updateQrBar();
+  renderRoomChipsEditor();
   llWarn(sel.ll);
 }
 function select(it,pan){
@@ -251,13 +532,105 @@ function setLL(ll,fromInput){
 }
 
 Object.entries(CATS).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v.n;$('fCat').appendChild(o)});
-['🎓','🏛️','🍽️','☕','🛒','📚','🔬','🏊','🏋️','⚽','🅿️','🚻','🕌','💬','⚕️','🖨️','🏧','🛏️','🌳','📍'].forEach(e=>{
+['🎓','🏛️','🍽️','☕','🛒','📚','🔬','🏊','🏋️','⚽','🅿️','🚻','🕌','💬','⚕️','🖨️','🏧','🛏️','🌳','🚪','📍'].forEach(e=>{
   const b=document.createElement('button');b.type='button';b.textContent=e;
   b.onclick=()=>{if(!sel)return;sel.icon=e;$('fIcon').value=e;touch();renderList();drawMap()};
   $('emojis').appendChild(b);
 });
 $('fName').oninput=e=>{sel.name=e.target.value;touch();renderList()};
 $('fCat').onchange=e=>{sel.cat=e.target.value;touch();renderList();drawMap()};
+$('fIndoor').onchange=e=>{
+  if(e.target.checked)sel.indoor=true;
+  else delete sel.indoor;
+  touch();renderList();drawMap();renderRoomChipsEditor();
+};
+$('fSlug').oninput=e=>{
+  const v=e.target.value.trim().replace(/\s+/g,'-');
+  if(v)sel.slug=v;
+  else delete sel.slug;
+  touch();renderList();updateQrBar();
+};
+$('fParentBld').onchange=e=>{
+  const idx=e.target.value;
+  if(idx===''||!sel)return;
+  const b=items[+idx];
+  if(b){
+    setLL(b.ll,false);
+    toast(`مختصات «${b.name}» کپی شد.`);
+  }
+  e.target.value='';
+};
+$('copyQrBtn').onclick=async()=>{
+  const txt=$('qrPreview').textContent;
+  try{await navigator.clipboard.writeText(txt)}catch(_){}
+  toast('لینک QR کپی شد.');
+};
+
+/* ---------- inline room creator inside building ---------- */
+document.querySelectorAll('#floorPresets button').forEach(btn=>{
+  btn.onclick=()=>{
+    $('qrFloorIn').value=btn.dataset.fl;
+    $('qrCodeIn').focus();
+  };
+});
+
+function makeSlugPart(s){
+  return String(s||'')
+    .replace(/[۰-۹]/g,d=>'0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)])
+    .replace(/[٠-٩]/g,d=>'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)])
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g,'-')
+    .replace(/^-+|-+$/g,'');
+}
+
+$('quickAddRoomBtn').onclick=()=>{
+  if(!sel||sel.indoor)return;
+  const bld=sel;
+  const floor=($('qrFloorIn').value||'طبقه اول').trim();
+  const code=$('qrCodeIn').value.trim();
+  const titleIn=$('qrTitleIn').value.trim();
+  const note=$('qrNoteIn').value.trim();
+
+  if(!code&&!titleIn){
+    toast('لطفاً کد اتاق یا عنوان اتاق را وارد کنید.');
+    $('qrCodeIn').focus();
+    return;
+  }
+
+  const shortTitle=titleIn||(code?`کلاس ${code}`:'اتاق');
+  const roomCode=code||shortTitle;
+  const bldPrefix=makeSlugPart(bld.slug)||`bld-${items.indexOf(bld)}`;
+  const codeSlug=makeSlugPart(roomCode)||String(Date.now()).slice(-4);
+  let slug=`${bldPrefix}-${codeSlug}`;
+  if(items.some(x=>x.slug===slug))slug+=`-${items.length}`;
+
+  bld.rooms=bld.rooms||[];
+  bld.rooms.push({code:roomCode,floor,name:shortTitle,note,slug});
+
+  items.push({
+    name:`${shortTitle} — ${bld.name}`,
+    cat:bld.cat,
+    icon:'🚪',
+    indoor:true,
+    slug,
+    tags:[roomCode,shortTitle,floor,bld.name].filter(Boolean),
+    desc:[`${floor}${note?'، '+note:''}`,`ساختمان: ${bld.name}`],
+    ll:[...bld.ll],
+    _new:true
+  });
+
+  $('qrCodeIn').value='';
+  $('qrTitleIn').value='';
+  $('qrNoteIn').value='';
+  $('qrCodeIn').focus();
+
+  touch();
+  renderRoomChipsEditor();
+  renderList();
+  toast(`«${shortTitle}» به ${floor} اضافه شد.`);
+};
+
 $('fDesc').oninput=e=>{sel.desc=e.target.value.split('\n').map(s=>s.trim()).filter(Boolean);touch();renderList()};
 $('fTags').oninput=e=>{sel.tags=e.target.value.split(/[,،]/).map(s=>s.trim()).filter(Boolean);touch()};
 $('fIcon').oninput=e=>{const v=e.target.value.trim();if(v)sel.icon=v;else delete sel.icon;touch();renderList();drawMap()};
@@ -294,14 +667,214 @@ $('del').onclick=()=>{
 function setPick(on){pickMode=on;$('pick').classList.toggle('pickon',on);$('pick').textContent=on?'روی نقشه کلیک کنید...':'انتخاب موقعیت با کلیک';if(map)map.getContainer().classList.toggle('crosshair',on)}
 $('pick').onclick=()=>{if(!sel)return;if(!map){toast('نقشه در دسترس نیست.');return}setPick(!pickMode)};
 
+/* ---------- compact offline QR generator (byte mode, versions 1-6, EC level L) ---------- */
+const QR=(function(){
+  const EXP=new Uint8Array(256),LOG=new Uint8Array(256);
+  let x=1;
+  for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=285;}
+  const gfMul=(a,b)=>(a&&b)?EXP[(LOG[a]+LOG[b])%255]:0;
+  function rsDiv(data,ecLen){
+    let gen=[1];
+    for(let i=0;i<ecLen;i++){
+      const next=new Array(gen.length+1).fill(0),m=EXP[i];
+      for(let j=0;j<gen.length;j++){next[j]^=gen[j];next[j+1]^=gfMul(gen[j],m);}
+      gen=next;
+    }
+    const rem=new Array(ecLen).fill(0);
+    for(let i=0;i<data.length;i++){
+      const factor=data[i]^rem[0];
+      rem.shift();rem.push(0);
+      for(let j=0;j<ecLen;j++)rem[j]^=gfMul(gen[j+1],factor);
+    }
+    return rem;
+  }
+  const SPECS=[
+    null,
+    {size:21,total:26,ec:7,cap:17,ap:[]},
+    {size:25,total:44,ec:10,cap:32,ap:[6,18]},
+    {size:29,total:70,ec:15,cap:53,ap:[6,22]},
+    {size:33,total:100,ec:20,cap:78,ap:[6,26]},
+    {size:37,total:134,ec:26,cap:106,ap:[6,30]},
+    {size:41,total:172,ec:36,cap:134,ap:[6,22,34]}
+  ];
+  function encode(text){
+    const bytes=new TextEncoder().encode(text);
+    const spec=SPECS.find(s=>s&&bytes.length<=s.cap);
+    if(!spec)return null;
+    const bits=[];
+    const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>i)&1)};
+    push(4,4);
+    push(bytes.length,8);
+    for(const b of bytes)push(b,8);
+    const maxData=(spec.total-spec.ec)*8;
+    for(let i=0;i<4&&bits.length<maxData;i++)bits.push(0);
+    while(bits.length%8!==0)bits.push(0);
+    const padBytes=[0xEC,0x11];
+    let pi=0;
+    while(bits.length<maxData){
+      const pb=padBytes[pi++%2];
+      for(let i=7;i>=0;i--)bits.push((pb>>i)&1);
+    }
+    const cw=[];
+    for(let i=0;i<bits.length;i+=8){
+      let v=0;for(let j=0;j<8;j++)v=(v<<1)|bits[i+j];
+      cw.push(v);
+    }
+    const finalCw=cw.concat(rsDiv(cw,spec.ec));
+    const n=spec.size;
+    const m=Array.from({length:n},()=>new Int8Array(n));
+    const res=Array.from({length:n},()=>new Uint8Array(n));
+    const put=(r,c,val,isFunc)=>{
+      if(r<0||c<0||r>=n||c>=n)return;
+      m[r][c]=val?1:0;
+      if(isFunc)res[r][c]=1;
+    };
+    const finder=(tr,tc)=>{
+      for(let r=-1;r<=7;r++)for(let c=-1;c<=7;c++){
+        const rr=tr+r,cc=tc+c;
+        if(rr<0||cc<0||rr>=n||cc>=n)continue;
+        const on=(r>=0&&r<=6&&(c===0||c===6))||(c>=0&&c<=6&&(r===0||r===6))||(r>=2&&r<=4&&c>=2&&c<=4);
+        put(rr,cc,on,true);
+      }
+    };
+    finder(0,0);finder(0,n-7);finder(n-7,0);
+    for(const r of spec.ap)for(const c of spec.ap){
+      if(res[r][c])continue;
+      for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++){
+        const on=Math.abs(dr)===2||Math.abs(dc)===2||(dr===0&&dc===0);
+        put(r+dr,c+dc,on,true);
+      }
+    }
+    for(let i=8;i<n-8;i++){
+      if(!res[6][i])put(6,i,i%2===0,true);
+      if(!res[i][6])put(i,6,i%2===0,true);
+    }
+    put(n-8,8,1,true);
+    for(let i=0;i<8;i++){res[8][i]=res[i][8]=res[8][n-1-i]=res[n-1-i][8]=1;}
+
+    let bi=0,up=true;
+    for(let col=n-1;col>0;col-=2){
+      if(col===6)col=5;
+      for(let step=0;step<n;step++){
+        const row=up?(n-1-step):step;
+        for(let dx=0;dx<2;dx++){
+          const c=col-dx;
+          if(res[row][c])continue;
+          const byteIdx=bi>>3,bitIdx=7-(bi&7);
+          const bit=byteIdx<finalCw.length?((finalCw[byteIdx]>>bitIdx)&1):0;
+          bi++;
+          const mask=((row+c)%2===0);
+          put(row,c,mask?(bit^1):bit,false);
+        }
+      }
+      up=!up;
+    }
+    const fmtBits=0x72f3;
+    for(let i=0;i<15;i++){
+      const bit=(fmtBits>>(14-i))&1;
+      if(i<6)m[i][8]=bit;
+      else if(i<8)m[i+1][8]=bit;
+      else m[n-15+i][8]=bit;
+      if(i<8)m[8][n-1-i]=bit;
+      else if(i<9)m[8][15-i]=bit;
+      else m[8][14-i]=bit;
+    }
+    return {size:n,matrix:m};
+  }
+  function draw(canvas,text){
+    const enc=encode(text);
+    const ctx=canvas.getContext('2d');
+    const w=canvas.width=240,h=canvas.height=240;
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);
+    if(!enc){
+      ctx.fillStyle='#0f172a';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+      ctx.fillText('QR LINK',w/2,h/2-6);
+      ctx.font='11px monospace';ctx.fillText(text.slice(-24),w/2,h/2+14);
+      return;
+    }
+    const quiet=4,total=enc.size+quiet*2,cell=w/total;
+    ctx.fillStyle='#0b353d';
+    for(let r=0;r<enc.size;r++)for(let c=0;c<enc.size;c++){
+      if(enc.matrix[r][c])ctx.fillRect((c+quiet)*cell,(r+quiet)*cell,Math.ceil(cell),Math.ceil(cell));
+    }
+  }
+  return{draw};
+})();
+
+/* ---------- QR sticker modal ---------- */
+function getQrTargets(){
+  const scope=$('qrScope').value;
+  if(scope==='indoor')return items.map((it,idx)=>({it,idx})).filter(x=>x.it.indoor);
+  if(scope==='selected')return sel?[{it:sel,idx:items.indexOf(sel)}]:[];
+  if(scope==='custom')return items.map((it,idx)=>({it,idx})).filter(x=>customQrSet.has(x.idx));
+  return items.map((it,idx)=>({it,idx}));
+}
+
+function renderQrPickList(){
+  const box=$('qrPickList');
+  if($('qrScope').value!=='custom'){box.hidden=true;return}
+  box.hidden=false;box.innerHTML='';
+  items.forEach((it,idx)=>{
+    const lbl=document.createElement('label');lbl.className='qr-pick-chip';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=customQrSet.has(idx);
+    cb.onchange=()=>{if(cb.checked)customQrSet.add(idx);else customQrSet.delete(idx);renderQrGrid()};
+    lbl.appendChild(cb);
+    lbl.appendChild(document.createTextNode(`${iconOf(it)} ${it.name||'بدون نام'}`));
+    box.appendChild(lbl);
+  });
+}
+
+function renderQrGrid(){
+  const grid=$('qrGrid');grid.innerHTML='';
+  const targets=getQrTargets();
+  const brand=($('qrHeaderText').value.trim())||'نقشه دانشگاه آزاد کرمان';
+  if(!targets.length){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1">موردی برای نمایش برچسب انتخاب نشده است.</div>';
+    return;
+  }
+  targets.forEach(({it,idx})=>{
+    const url=getPlaceUrl(it,idx);
+    const card=document.createElement('div');card.className='sticker';
+    const sub=(it.desc&&it.desc[0])||(CATS[it.cat]?.n)||'';
+    card.innerHTML=`
+      <div class="sticker-head">${esc(iconOf(it))} ${esc(brand)}</div>
+      <canvas></canvas>
+      <b>${esc(it.name||'بدون نام')}</b>
+      <small>${esc(sub)}</small>
+      <code>${esc(url)}</code>
+    `;
+    grid.appendChild(card);
+    QR.draw(card.querySelector('canvas'),url);
+  });
+}
+
+$('openQrModalBtn').onclick=()=>{
+  if(!$('qrBaseUrl').value) $('qrBaseUrl').value=location.href.replace(/[^/]*$/,'index.html');
+  if(!customQrSet.size){
+    items.forEach((it,idx)=>{if(it.indoor)customQrSet.add(idx)});
+  }
+  renderQrPickList();
+  renderQrGrid();
+  $('qrModal').classList.add('open');
+};
+$('closeQrModalBtn').onclick=()=>$('qrModal').classList.remove('open');
+$('qrModal').onclick=e=>{if(e.target===$('qrModal'))$('qrModal').classList.remove('open')};
+$('qrScope').onchange=()=>{renderQrPickList();renderQrGrid()};
+$('qrHeaderText').oninput=renderQrGrid;
+$('qrBaseUrl').oninput=()=>{renderQrGrid();updateQrBar()};
+$('doPrintQrBtn').onclick=()=>window.print();
+
 /* ---------- export ---------- */
 function build(){
   const rows=items.map((it,i)=>{
     const o={id:i,name:(it.name||'').trim()||'بدون نام',cat:it.cat};
+    if(it.slug)o.slug=it.slug;
+    if(it.indoor)o.indoor=true;
     if(it.icon)o.icon=it.icon;
     if(it.photo)o.photo=it.photo;
     if(it.tags&&it.tags.length)o.tags=it.tags;
     o.desc=it.desc;
+    if(it.rooms&&it.rooms.length)o.rooms=it.rooms;
     if(it.poly)o.poly=it.poly;
     o.ll=it.ll;
     return '  '+JSON.stringify(o);
@@ -331,6 +904,7 @@ function drawMap(){
   if(!map)return;
   layerG.clearLayers();
   items.forEach(it=>{
+    if(it.indoor&&it!==sel)return;
     const c=CATS[it.cat]?.c||'#999';
     if(it.poly)L.polygon(it.poly,{color:c,weight:2,fillOpacity:.2,interactive:false}).addTo(layerG);
     if(it!==sel)L.circleMarker(it.ll,{radius:7,color:'#fff',weight:2,fillColor:c,fillOpacity:1}).bindTooltip(it.name||'بدون نام',{direction:'top'}).on('click',()=>{if(!pickMode)select(it)}).addTo(layerG);

@@ -160,10 +160,61 @@ function renderDetail() {
   const photo = it.photo
     ? `<figure class="d-photo"><img src="${esc(it.photo)}" alt="${esc(it.name)}" decoding="async"></figure>`
     : '';
+const roomsHtml = Array.isArray(it.rooms) && it.rooms.length
+    ? `<div class="rt"><b>🚪 اتاق‌ها و کلاس‌های این ساختمان:</b><div class="brooms-wrap" id="brooms"></div></div>`
+    : '';
+
   d.innerHTML = photo + `<div class="d-top"><div class="d-ico">${emoji(it)}</div><div><h2>${esc(it.name)}</h2><small>${esc(c.n)}</small></div><button class="d-x" id="dx" aria-label="بستن">×</button></div>${lines}
-  <a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${it.ll[0]},${it.ll[1]}&travelmode=walking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>مسیریابی با گوگل‌مپ</a>
+  <a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${it.ll[0]},${it.ll[1]}&travelmode=walking"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>مسیریابی با گوگل‌مپ</a>
+  ${roomsHtml}
   <div class="rt"><b>🧭 از اینجا به کجا می‌خواهید بروید؟</b><div class="rch" id="rch"></div><select id="rsel" aria-label="انتخاب مقصد"><option value="">مقصد دیگر...</option></select></div>`;
   $('dx').onclick = () => select(null);
+if ($('brooms') && Array.isArray(it.rooms)) {
+    const groups = new Map();
+    it.rooms.forEach(r => {
+      const fl = (r.floor || 'سایر بخش‌ها').trim();
+      if (!groups.has(fl)) groups.set(fl, []);
+      groups.get(fl).push(r);
+    });
+
+    groups.forEach((floorRooms, floorName) => {
+      const sec = document.createElement('div');
+      sec.className = 'floor-group';
+
+      const title = document.createElement('div');
+      title.className = 'floor-title';
+      title.textContent = floorName;
+      sec.appendChild(title);
+
+      const row = document.createElement('div');
+      row.className = 'rch brooms';
+
+      floorRooms.forEach(r => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip';
+        const label = r.name && r.name !== r.code
+          ? `${esc(r.code)} — ${esc(r.name)}`
+          : esc(r.code || r.name);
+        b.innerHTML = label;
+        b.onclick = () => {
+          const match = DATA.find(x =>
+            x.indoor && (
+              (r.slug && x.slug === r.slug) ||
+              (r.code && x.slug && x.slug.endsWith('-' + r.code)) ||
+              (r.code && x.name.includes(r.code))
+            )
+          );
+          if (match) select(match.id);
+          else toast(`${r.name || r.code} (${floorName})${r.note ? ' — ' + r.note : ''}`, 4500);
+        };
+        row.appendChild(b);
+      });
+
+      sec.appendChild(row);
+      $('brooms').appendChild(sec);
+    });
+  }
   // پیشنهاد نزدیک‌ترین مقصدها + فهرست کامل
   const near = DATA
     .filter(x => x.id !== it.id && !x.poly && !/سرویس/.test(x.name))
@@ -204,6 +255,7 @@ function renderDetail() {
 }
 
 function onMap(it) {
+  if (it.indoor) return false;
   if (!visible(it)) return false;
   if (it.id === sel) return true;
   if (activeCat !== 'all' || query) return true; // فیلتر یا جست‌وجو فعال است: همه‌ی نتیجه‌ها دیده شوند
@@ -225,6 +277,7 @@ function apply() {
   renderChips();
   renderList();
   syncPins();
+  sync3DPins();
 }
 
 function setSelClass(id, on) {
@@ -236,6 +289,8 @@ function setSelClass(id, on) {
   const p = el.querySelector('.pin');
   if (p) p.classList.toggle('sel', on);
 }
+
+//---------- انتخاب یک مکان و نمایش جزئیات آن ----------
 
 function select(id) {
   if (sel !== null) setSelClass(sel, false);
@@ -265,11 +320,18 @@ function select(id) {
         });
       }
     }
+    if (is3dMode && map3d && Array.isArray(it.ll) && it.ll.length >= 2) {
+      map3d.easeTo({
+        center: [it.ll[1], it.ll[0]],
+        zoom: Math.max(map3d.getZoom(), 17.5)
+      });
+    }
     setSheetOpen(true);
     $('body').scrollTop = 0;
   } else {
     apply();
   }
+  sync3DPins();
   renderDetail();
 }
 
@@ -519,12 +581,32 @@ function updLabels() {
 }
 
 function fitAll() {
-  const b = L.latLngBounds(DATA.map(d => d.ll));
+  if (is3dMode && map3d) {
+    map3d.easeTo({
+      center: [57.077542, 30.242867],
+      zoom: 16,
+      pitch: 60,
+      bearing: -20
+    });
+  }
+  if (!map || !Array.isArray(DATA) || !DATA.length) return;
+  const coords = DATA.filter(d => Array.isArray(d.ll) && d.ll.length >= 2).map(d => d.ll);
+  if (!coords.length) return;
+  const b = L.latLngBounds(coords);
   map.fitBounds(b, {
     paddingTopLeft: [25, isMobile() ? 115 : 95],
     paddingBottomRight: [25, isMobile() ? 75 : 35],
-    animate: false
+    maxZoom: 18,
+    animate: true
   });
+}
+
+
+function openPlaceFromQuery() {
+  const place = new URLSearchParams(location.search).get('place');
+  if (!place) return;
+  const found = DATA.find(d => d.slug === place || String(d.id) === place);
+  if (found) select(found.id);
 }
 
 function bootMap() {
@@ -577,6 +659,7 @@ function bootMap() {
   updLabels();
   map.on('click', () => setSheetOpen(false));
   apply();
+  openPlaceFromQuery();
   if (sel !== null) setSelClass(sel, true);
   if (CAN_ROTATE) setupCompass();
   setTimeout(() => { introDone = true; }, introDelay + 900);
@@ -592,7 +675,17 @@ function bootMap() {
       CAN_ROTATE ? 7000 : 4800);
   }, introDelay + 1300);
 
-  $('fit').onclick = () => { select(null); setSheetOpen(false); fitAll(); };
+const fitEl = $('fit');
+if (fitEl) {
+  fitEl.onclick = e => {
+    e.preventDefault();
+    e.stopPropagation();
+    select(null);
+    if (typeof clearRoute === 'function') clearRoute();
+    setSheetOpen(false);
+    fitAll();
+  };
+}
 
   let me = null;
   $('loc').onclick = () => {
@@ -796,6 +889,369 @@ function syncNetworkStatus(showOnlineMsg = false) {
     toast('اتصال اینترنت برقرار شد.', 2500);
   }
 }
+
+
+
+/* ---------- 3D MAP INTEGRATION (MapLibre) ---------- */
+let map3d = null;
+let is3dMode = false;
+
+function style3DToggleBtn(btn, active) {
+  if (!btn) return;
+  btn.type = 'button';
+  btn.style.cssText = `
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid ${active ? 'rgba(59, 130, 246, 0.65)' : 'rgba(148, 163, 184, 0.35)'};
+    background: ${active ? 'linear-gradient(135deg, #2563eb, #1d4ed8)' : 'rgba(15, 23, 42, 0.82)'};
+    color: #f8fafc;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 6px 18px rgba(2, 6, 23, 0.28);
+    transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+  `;
+}
+
+const toggle3dBtn = document.getElementById('toggle3d');
+style3DToggleBtn(toggle3dBtn, false);
+
+if (toggle3dBtn) {
+  toggle3dBtn.onmouseenter = () => {
+    if (toggle3dBtn) toggle3dBtn.style.transform = 'translateY(-1px)';
+  };
+  toggle3dBtn.onmouseleave = () => {
+    if (toggle3dBtn) toggle3dBtn.style.transform = 'translateY(0)';
+  };
+
+  toggle3dBtn.onclick = () => {
+    is3dMode = !is3dMode;
+
+    const map2dDiv = document.getElementById('map');
+    const map3dDiv = document.getElementById('map3d');
+
+    style3DToggleBtn(toggle3dBtn, is3dMode);
+
+    if (is3dMode) {
+      if (map2dDiv) map2dDiv.style.display = 'none';
+      if (map3dDiv) map3dDiv.style.display = 'block';
+      toggle3dBtn.innerHTML = '<span>🗺️ حالت ۲ بعدی</span>';
+
+      if (!map3d) {
+        init3DMap();
+      } else {
+        setTimeout(() => {
+          map3d.resize();
+          sync3DPins();
+        }, 100);
+      }
+    } else {
+      if (map3dDiv) map3dDiv.style.display = 'none';
+      if (map2dDiv) map2dDiv.style.display = 'block';
+      toggle3dBtn.innerHTML = '<span>🧊 حالت ۳ بعدی</span>';
+
+      if (map) {
+        setTimeout(() => map.invalidateSize(), 100);
+      }
+    }
+  };
+}
+
+
+
+
+// ---------- 3D MAP MARKERS ---------- //
+let markers3d = [];
+
+function onMap3D(it) {
+  if (!it || it.indoor || !Array.isArray(it.ll) || it.ll.length < 2) return false;
+  if (!visible(it)) return false;
+  if (it.id === sel) return true;
+  if (activeCat !== 'all' || query) return true;
+  const z = map3d ? map3d.getZoom() : 16;
+  return OVERVIEW_CATS.has(it.cat) || z >= DETAIL_ZOOM;
+}
+
+function update3DMarkerStyle(item) {
+  if (!item || !item._m3dEl) return;
+  const z = map3d ? map3d.getZoom() : 16;
+  const isSelected = sel === item.id;
+  const showLabel = isSelected || activeCat !== 'all' || Boolean(query) || z >= DETAIL_ZOOM;
+  const lbl = item._m3dEl.querySelector('.pin3d-lbl');
+  if (lbl) lbl.style.display = showLabel ? 'inline' : 'none';
+  item._m3dEl.style.transform = isSelected ? 'scale(1.15)' : 'scale(1)';
+  item._m3dEl.style.zIndex = isSelected ? '20' : '1';
+}
+
+function sync3DPins() {
+  if (!window.maplibregl || !map3d || typeof DATA === 'undefined' || !Array.isArray(DATA)) return;
+
+  if (!markers3d.length) {
+    DATA.forEach(it => {
+      if (!it || it.indoor || !Array.isArray(it.ll) || it.ll.length < 2) return;
+      const color = (CATS[it.cat] && CATS[it.cat].c) || '#2563eb';
+
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'pin-3d';
+      el.style.cssText = `
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 7px;
+        border-radius: 999px;
+        background: #ffffff;
+        border: 2px solid ${color};
+        box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        color: #0f172a;
+        white-space: nowrap;
+        cursor: pointer;
+        user-select: none;
+      `;
+      el.innerHTML = `<span>${esc(emoji(it))}</span><span class="pin3d-lbl">${esc(it.name)}</span>`;
+      el.addEventListener('click', e => {
+        e.stopPropagation();
+        select(it.id);
+      });
+
+      const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
+        .setLngLat([it.ll[1], it.ll[0]]);
+
+      it._m3d = marker;
+      it._m3dEl = el;
+      markers3d.push(marker);
+    });
+  }
+
+  DATA.forEach(it => {
+    if (!it._m3d) return;
+    const shouldShow = onMap3D(it);
+    const onMapNow = Boolean(it._m3d._map);
+    if (shouldShow && !onMapNow) it._m3d.addTo(map3d);
+    if (!shouldShow && onMapNow) it._m3d.remove();
+    if (shouldShow) update3DMarkerStyle(it);
+  });
+}
+
+
+
+
+
+
+function init3DMap() {
+  if (!window.maplibregl) {
+    toast('کتابخانه‌ی MapLibre بارگذاری نشد.');
+    return;
+  }
+
+  map3d = new maplibregl.Map({
+    container: 'map3d',
+    style: {
+      version: 8,
+      sources: {
+        satellite: {
+          type: 'raster',
+          tiles: ['https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}'],
+          tileSize: 256
+        }
+      },
+      layers: [
+        { id: 'satellite-layer', type: 'raster', source: 'satellite' }
+      ]
+    },
+    center: [57.077542, 30.242867],
+    zoom: 16,
+    pitch: 60,
+    bearing: -20,
+    maxZoom: 19,
+    minZoom: 14,
+    interactive: true,
+    dragPan: true,
+    dragRotate: true,
+    scrollZoom: true,
+    touchZoomRotate: true
+  });
+
+  map3d.dragPan.enable();
+  map3d.on('moveend', sync3DPins);
+  map3d.on('zoomend', sync3DPins);
+
+  map3d.on('load', () => {
+    sync3DPins();
+
+    fetch('university_buildings.geojson')
+      .then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(data => {
+        const feats = Array.isArray(data.features) ? data.features : [];
+        const isPoly = f => f.geometry && (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon');
+
+        const grounds = feats.filter(f => {
+          const p = f.properties || {};
+          return isPoly(f) && (p.amenity === 'university' || p.amenity === 'college' || p.landuse === 'education');
+        });
+
+        const greenPolys = feats.filter(f => {
+          const p = f.properties || {};
+          return isPoly(f) && (
+            ['park', 'garden', 'nature_reserve'].includes(p.leisure) ||
+            ['grass', 'forest', 'meadow', 'recreation_ground'].includes(p.landuse) ||
+            ['wood', 'scrub', 'grassland', 'tree_row'].includes(p.natural)
+          );
+        });
+
+        const treePoints = feats.filter(f => {
+          const p = f.properties || {};
+          return f.geometry && f.geometry.type === 'Point' && p.natural === 'tree';
+        });
+
+        const buildings = feats.filter(f => f.properties && f.properties.building);
+        const roads = feats.filter(f => f.properties && f.properties.highway);
+
+        if (grounds.length > 0) {
+          map3d.addSource('grounds', {
+            type: 'geojson',
+            data: { type: 'FeatureCollection', features: grounds }
+          });
+          map3d.addLayer({
+            id: 'grounds-layer',
+            type: 'fill',
+            source: 'grounds',
+            paint: {
+              'fill-color': '#93c5fd',
+              'fill-opacity': 0.22
+            }
+          });
+        }
+
+        if (greenPolys.length > 0) {
+          map3d.addSource('green-areas', {
+            type: 'geojson',
+            data: { type: 'FeatureCollection', features: greenPolys }
+          });
+          map3d.addLayer({
+            id: 'green-areas-layer',
+            type: 'fill',
+            source: 'green-areas',
+            paint: {
+              'fill-color': '#22c55e',
+              'fill-opacity': 0.45
+            }
+          });
+        }
+
+        if (roads.length > 0) {
+          map3d.addSource('roads', {
+            type: 'geojson',
+            data: { type: 'FeatureCollection', features: roads }
+          });
+          map3d.addLayer({
+            id: 'roads-layer',
+            type: 'line',
+            source: 'roads',
+            paint: {
+              'line-color': '#ffffff',
+              'line-width': 2,
+              'line-opacity': 0.8
+            }
+          });
+        }
+
+        if (treePoints.length > 0) {
+          map3d.addSource('trees', {
+            type: 'geojson',
+            data: { type: 'FeatureCollection', features: treePoints }
+          });
+          map3d.addLayer({
+            id: 'trees-layer',
+            type: 'circle',
+            source: 'trees',
+            paint: {
+              'circle-radius': 4,
+              'circle-color': '#15803d',
+              'circle-stroke-color': '#dcfce7',
+              'circle-stroke-width': 1,
+              'circle-opacity': 0.9
+            }
+          });
+        }
+
+        if (buildings.length > 0) {
+          map3d.addSource('buildings', {
+            type: 'geojson',
+            data: { type: 'FeatureCollection', features: buildings }
+          });
+          map3d.addLayer({
+            id: '3d-buildings',
+            type: 'fill-extrusion',
+            source: 'buildings',
+            paint: {
+              'fill-extrusion-color': '#e8b4b8',
+              'fill-extrusion-height': [
+                'case',
+                ['has', 'height'],
+                ['to-number', ['get', 'height']],
+                ['has', 'building:levels'],
+                ['*', ['to-number', ['get', 'building:levels']], 3.5],
+                12
+              ],
+              'fill-extrusion-opacity': 0.85,
+              'fill-extrusion-base': 0,
+              'fill-extrusion-vertical-gradient': true
+            }
+          });
+        }
+      })
+      .catch(err => console.error('Could not load GeoJSON:', err));
+  });
+
+  map3d.addControl(new maplibregl.NavigationControl(), 'top-right');
+}
+
+
+
+// Fix 3D map size when window resizes
+window.addEventListener('resize', () => {
+  if (map3d) map3d.resize();
+});
+
+
+
+
+
+
+//style for the rendered GeoJSON features on the 3D map
+
+function styleFeature(feature) {
+  const p = feature.properties || {};
+
+  if (p.amenity === 'university' || p.amenity === 'college' || p.landuse === 'education') {
+    return { color: '#2b6cb0', weight: 2, fillColor: '#bee3f8', fillOpacity: 0.25 };
+  }
+  if (p.leisure === 'park' || p.leisure === 'garden' || p.landuse === 'grass' || p.landuse === 'meadow') {
+    return { color: '#2f855a', weight: 1, fillColor: '#68d391', fillOpacity: 0.45 };
+  }
+  if (p.landuse === 'forest' || p.natural === 'wood' || p.natural === 'tree_row') {
+    return { color: '#22543d', weight: 1, fillColor: '#2f855a', fillOpacity: 0.55 };
+  }
+  return { color: '#4a5568', weight: 1, fillOpacity: 0.3 };
+}
+
+
 
 // هنگام باز شدن صفحه، اگر کاربر از قبل آفلاین باشد فوراً اطلاع می‌دهیم
 syncNetworkStatus(false);
