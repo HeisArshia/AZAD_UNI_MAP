@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'azad-map-v2';
+const CACHE_VERSION = 'azad-map-v6';
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const TILE_CACHE = `tiles-${CACHE_VERSION}`;
 
@@ -61,13 +61,6 @@ self.addEventListener('install', event => {
   })());
 });
 
-self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(STATIC_CACHE);
-    await cache.addAll(CORE_ASSETS);
-    self.skipWaiting();
-  })());
-});
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {

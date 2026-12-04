@@ -127,7 +127,6 @@
       </footer>
     </div>
   </aside>
-  </aside>
 
 <button type="button" id="toggleDesktopPanelBtn" class="desktop-toggle-btn" aria-expanded="true" title="بستن یا باز کردن منو">
   <span class="dt-icon">❯</span>
@@ -139,8 +138,66 @@
   <div class="fail" id="fail">نقشه بارگذاری نشد.<br>اتصال اینترنت یا فیلترشکن را بررسی کنید و صفحه را دوباره باز کنید.<br>فهرست مکان‌های دانشگاه همچنان در دسترس است.</div>
 </div>
 
+
+
+<!-- Triple-Click Easter Egg Modal: About & Credits -->
+<div id="csEggModal" class="cs-egg-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="csEggTitle">
+  <div class="cs-egg-card">
+    <button type="button" id="csEggClose" class="cs-egg-close" aria-label="بستن پنجره">×</button>
+
+    <div class="cs-egg-hero">
+      <div class="cs-egg-badge-tag">✨ راز مخفی 2 کلیک کشف شد!</div>
+      <h2 id="csEggTitle">انجمن علمی گروه کامپیوتر دانشگاه آزاد کرمان</h2>
+      <p class="cs-egg-sub">طراحی و تولید توسط انجمن علمی گروه کامپیوتر دانشگاه آزاد کرمان</p>
+    </div>
+
+    <div class="cs-egg-creator-box">
+      <div class="cs-photo-3x4-wrap" id="csPhotoBox" title="روی عکس کلیک کنید!">
+        <img src="photos/arshia-3x4.jpg" alt="عکس پرسنلی ۳ در ۴ ارشیا حسینی نوه" class="cs-photo-3x4" onerror="this.style.background='#1e293b'">
+        <span class="cs-photo-tag">۳×۴ • آرشیا نوه</span>
+      </div>
+
+      <div class="cs-egg-creator-info">
+        <div class="cs-role-pill">👨‍💻 طراح و تولیدکننده</div>
+        <h3>ارشیا حسینی نوه</h3>
+        <p class="cs-fun-line" id="csFunQuote">روی عکس یا دکمه «حالت ربات/کدزن» بزن تا یک ترفند باحال ببینی!</p>
+        <div class="cs-fun-actions">
+          <button type="button" id="csFunBtn" class="cs-fun-btn">⚡</button>
+          <button type="button" id="csConfettiBtn" class="cs-fun-btn secondary">🎉 جشن انجمن</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-credits-grid">
+      <div class="cs-credit-item">
+        <span>🎓 استاد مشاور انجمن</span>
+        <strong>جناب آقای دکتر غلامرضایی</strong>
+      </div>
+      <div class="cs-credit-item">
+        <span>🏛️ ریاست انجمن</span>
+        <strong>جناب آقای دکتر نجمی</strong>
+      </div>
+      <div class="cs-credit-item wide">
+        <span>👥 اعضای هیئت مدیره انجمن</span>
+        <div class="cs-board-list">
+          <div><b>آقایان:</b> مهندس ارشیا حسینی نوه / مهندس مانی صنعتی</div>
+          <div><b>خانم‌ها:</b> مهندس هدیه رضوی نژاد</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+
 <script src="data.js"></script>
 <script src="bounds.js"></script>
 <script src="app.js"></script>
+
+
+
+
 </body>
 </html>

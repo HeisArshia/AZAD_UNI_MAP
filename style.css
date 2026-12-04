@@ -33,7 +33,16 @@ button,input,select{font-family:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2.5px solid var(--sun);outline-offset:2px}
 
-.app{position:relative;width:100%;height:100%;height:100dvh;overflow:hidden}
+/* Add z-index: 1 so the map stays inside this container */
+/* Trap the map inside this container */
+.app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  z-index: 1; /* <-- ADD THIS */
+}
 #map{position:absolute;inset:0;z-index:1;direction:ltr;background:#13262b;touch-action: none;}
 .leaflet-container{font-family:'Vazirmatn','IRANSans',Tahoma,sans-serif !important}
 .leaflet-control-attribution{
@@ -233,7 +242,7 @@ header{
   position:fixed;
   left:0;
   top:0;
-  z-index:9999;
+  z-index:99999999;
   pointer-events:none;
   user-select:none;
   will-change:transform, opacity;
@@ -373,6 +382,11 @@ header{
   border-color: rgba(22, 163, 74, 0.3);
   color: var(--text);
 }
+
+/* هنگام زوم کردن، لایه‌های روی نقشه به صورت ملایم محو شوند و بعد از اتمام زوم دوباره ظاهر شوند */
+
+.leaflet-overlay-pane { transition: opacity .15s ease; }
+.zooming .leaflet-overlay-pane { opacity: 0; }
 
 
 
@@ -758,6 +772,285 @@ ul.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;ga
 .top-chrome div {
     pointer-events: auto;
 }
+
+
+
+
+
+
+
+/* Pop-up Egg Styling */
+
+/* Hero & Footer Association Title Styling */
+.cs-assoc-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Pop-up Backdrop & Spring Animation */
+/* Force the modal to the absolute front */
+/* Force the modal to the absolute front */
+.cs-egg-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999999 !important; /* <-- Massive z-index */
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(2, 6, 23, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  transform: translateZ(0); /* <-- Forces it above the WebGL canvas */
+}
+
+
+.cs-egg-backdrop.show {
+  display: flex;
+  opacity: 1;
+  z-index: 9999999 !important; /* <-- Double safety */
+}
+
+.cs-egg-card {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 24px;
+  padding: 22px;
+  background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  transform: scale(0.72) translateY(24px) rotate(-2deg);
+  transition: transform 0.42s cubic-bezier(0.22, 1.35, 0.36, 1);
+  direction: rtl;
+}
+
+.cs-egg-backdrop.show .cs-egg-card {
+  transform: scale(1) translateY(0) rotate(0deg);
+}
+
+.cs-egg-card.party-mode {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 24px 60px rgba(14, 165, 233, 0.35);
+}
+
+.cs-egg-close {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cs-egg-badge-tag {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  margin-bottom: 8px;
+}
+
+.cs-egg-hero h2 {
+  margin: 0 0 4px;
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.cs-egg-sub {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+/* Creator + 3x4 Portrait Card */
+.cs-egg-creator-box {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  margin-bottom: 14px;
+}
+
+.cs-photo-3x4-wrap {
+  position: relative;
+  flex: 0 0 108px;
+  aspect-ratio: 3 / 4;
+  border-radius: 14px;
+  padding: 4px;
+  background: linear-gradient(135deg, #38bdf8, #818cf8, #f472b6);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.cs-photo-3x4-wrap:hover {
+  transform: scale(1.04) rotate(-1.5deg);
+}
+
+.cs-photo-3x4-wrap.spin-fun {
+  animation: csPortraitBounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes csPortraitBounce {
+  0% { transform: scale(1) rotate(0deg); }
+  40% { transform: scale(1.1) rotate(6deg); }
+  75% { transform: scale(0.96) rotate(-5deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.cs-photo-3x4 {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 11px;
+  display: block;
+  background: #fff;
+}
+
+.cs-photo-tag {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(2, 6, 23, 0.82);
+  color: #f8fafc;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cs-egg-creator-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cs-role-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.22);
+  color: #c7d2fe;
+  margin-bottom: 6px;
+}
+
+.cs-egg-creator-info h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+
+.cs-fun-line {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #e2e8f0;
+  min-height: 38px;
+}
+
+.cs-fun-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cs-fun-btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  color: #fff;
+}
+
+.cs-fun-btn.secondary {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+}
+
+/* Credits Grid */
+.cs-credits-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cs-credit-item {
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12.5px;
+}
+
+.cs-credit-item span {
+  display: block;
+  color: #94a3b8;
+  font-size: 11.5px;
+  margin-bottom: 4px;
+}
+
+.cs-credit-item strong {
+  font-size: 13px;
+  color: #f8fafc;
+}
+
+.cs-credit-item.wide {
+  grid-column: 1 / -1;
+}
+
+.cs-board-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+@media (max-width: 520px) {
+  .cs-egg-creator-box {
+    flex-direction: column;
+    text-align: center;
+  }
+  .cs-fun-actions {
+    justify-content: center;
+  }
+  .cs-credits-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+
 
 
 

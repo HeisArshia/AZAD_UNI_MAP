@@ -615,6 +615,9 @@ function bootMap() {
     zoomControl: false, zoomSnap: .5, maxZoom: 21, preferCanvas: true, maxBoundsViscosity: 0.35,
     rotate: CAN_ROTATE, bearing: 0, touchRotate: true, shiftKeyRotate: true, rotateControl: false
   });
+    const mapEl = map.getContainer();
+  map.on('zoomstart', () => mapEl.classList.add('zooming'));
+  map.on('zoomend moveend', () => mapEl.classList.remove('zooming'));
   const polyRenderer = L.canvas({ padding: 0.5 });
   L.control.zoom({ position: 'bottomleft' }).addTo(map);
   fitAll();
@@ -1253,9 +1256,220 @@ function styleFeature(feature) {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+/* ---------- Easter Eggs ---------- */
+(() => {
+  const g = id => document.getElementById(id);
+  const QUOTES = [
+    'این نقشه با ۳۰٪ قهوه، ۷۰٪ هوش‌مصنوعی و ۱۰۰٪ عشق ساخته شده ☕',
+    'اقتصاددانا می‌گن مدرک دانشگاهی هزاران دلار به درآمد کل زندگیت اضافه می‌کنه... همون پولی که بعداً دقیقاً خرجش می‌کنی تا بچه‌ت رو بفرستی دانشگاه!💸🎓🤡',
+    'سلف امروز چی داره؟ هیچ‌کس نمی‌دونه، چون هیشکی نمیره 🍽️',
+    'while(alive){ eat(); sleep(); code(); } 🔁',
+    'دانشجوهای سال آخر همیشه حس می‌کنن دانشگاه داره پول و امکاناتش رو خرج بچه‌های ورودی جدید می‌کنه و توی دوران اونا هیچی نبود.',
+    'Ctrl+Z برای زندگی هم وجود داشت چی می‌شد؟ ',
+    'دانشگاه کسی رو احمق نمی‌کنه، فقط احمق‌ها رو شکوفا می‌کنه!',
+    'دانشگاه یعنی یه جایی که می‌تونی با یه آدم غریبه ساعت‌ها درباره‌ی یه موضوع عجیب و غریب بحث کنی و آخرش هم هیچ‌کدوم قانع نشین.',
+    'تعریف استاد دانشگاه: کسی که تو خواب بقیه حرف می‌زنه.',
+    'ساعت خواب، 8 ساعت کار، 8 ساعت تفریح. ولی دانشجوها 8 ساعت تفریح، 8 ساعت خوابن و 8 ساعت استرس دارن8 .',
+    'هشتاد درصد دانشجوها وقتی می‌خوان یه پروژه‌ی گروهی انجام بدن، آخرش خودشون همه کارو انجام می‌دن و بقیه فقط اسمشون رو روی پروژه می‌زنن.',
+    'هشتاد درصد امتحان پایان‌ترم بر اساس همون یه جلسه‌ایه که غایب بودی و همون یه کتابی که نخوندی.',
+    'دوستم دانشجوی فلسفه‌ست. یعنی می‌تونه درباره‌ی بیکار بودن، افکار عمیق داشته باشه.',
+    'هر سال کلی احمق از دانشگاه فارغ‌التحصیل می‌شن؛ اگه اونا تونستن، تو هم می‌تونی.'
+  ];
+  let qi = 0;
+
+  /* --- popup open / close --- */
+  function openEgg(src) {
+    const m = g('csEggModal');
+    if (!m) return;
+    m.hidden = false;
+    m.removeAttribute('hidden');
+    m.style.display = 'flex';
+    void m.offsetWidth;               // reflow so the transition runs
+    m.classList.add('show');
+    m.style.opacity = '1';
+    if (src) { try { burstHearts(src); } catch (e) {} }
+  }
+  function closeEgg() {
+    const m = g('csEggModal');
+    if (!m) return;
+    m.classList.remove('show');
+    m.style.opacity = '0';
+    const c = m.querySelector('.cs-egg-card');
+    if (c) c.classList.remove('party-mode');
+    setTimeout(() => {
+      if (!m.classList.contains('show')) { m.style.display = 'none'; m.hidden = true; }
+    }, 230);
+  }
+
+  /* --- triple click (delegated: works even if elements load later) --- */
+  const hits = [];
+  document.addEventListener('click', e => {
+    const el = e.target.closest('#csBadge, #csFooterBtn');
+    if (!el) return;
+    const now = Date.now();
+    hits.push(now);
+    while (hits.length && now - hits[0] > 1500) hits.shift();
+    if (hits.length >= 2) { hits.length = 0; openEgg(el); }
+  }, true);
+
+  /* --- popup buttons --- */
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (t.closest('#csEggClose') || t.id === 'csEggModal') return closeEgg();
+
+    if (t.closest('#csPhotoBox')) {
+      const box = g('csPhotoBox');
+      box.classList.remove('spin-fun'); void box.offsetWidth; box.classList.add('spin-fun');
+      burstHearts(box);
+    }
+    if (t.closest('#csFunBtn')) {
+      const card = document.querySelector('.cs-egg-card');
+      card.classList.toggle('party-mode');
+      g('csFunQuote').textContent = QUOTES[qi++ % QUOTES.length];
+    }
+  if (t.closest('#csConfettiBtn')) {
+  const b = g('csConfettiBtn');
+  burstHearts(b);
+  rain(['🎉', '🎊', '✨', '🥳', '💙'], 40);
+}
+  });
+  document.addEventListener('keydown', e => {
+    const m = g('csEggModal');
+    if (e.key === 'Escape' && m && m.classList.contains('show')) closeEgg();
+  });
+})();
+
+
+
+
+
+
+/* ---------- Cap rain animation ---------- */
+function rain(symbols, count = 28) {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('span');
+    el.className = 'heart-particle';
+    el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    el.style.fontSize = 18 + Math.random() * 18 + 'px';
+    document.body.appendChild(el);
+    const x = Math.random() * innerWidth, drift = (Math.random() - 0.5) * 120;
+    const a = el.animate([
+      { transform: `translate3d(${x}px,-40px,0) rotate(0deg)`, opacity: 1 },
+      { transform: `translate3d(${x + drift}px,${innerHeight + 40}px,0) rotate(${(Math.random() - 0.5) * 720}deg)`, opacity: 0.9 }
+    ], { duration: 1600 + Math.random() * 1400, delay: Math.random() * 700, easing: 'ease-in', fill: 'forwards' });
+    a.onfinish = () => el.remove();
+  }
+}
+
+(() => {
+  const mark = document.querySelector('.mark');
+  if (!mark) return;
+  let busy = false;
+  mark.style.cursor = 'pointer';
+  mark.addEventListener('click', () => {
+    if (busy) return;               // prevents spamming while it's playing
+    busy = true;
+    rain(['🎓', '📜', '🎉', '📚']);
+    setTimeout(() => busy = false, 3500);
+  });
+})();
+
+
+
+
+
+
+
+/* ---------- Easter eggs: flying ghost, door pile-up, compass spin ---------- */
+(() => {
+  /* 1. triple-tap the empty map: a ghost / plane / UFO flies across */
+  const FLYERS = ['✈️', '👻', '🛸', '🛩️'];
+
+  function fly(y) {
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const el = document.createElement('span');
+    el.className = 'heart-particle';
+    el.textContent = FLYERS[Math.floor(Math.random() * FLYERS.length)];
+    el.style.fontSize = '34px';
+    document.body.appendChild(el);
+
+    const ltr = Math.random() < 0.5;
+    const x0 = ltr ? -70 : innerWidth + 70;
+    const x1 = ltr ? innerWidth + 70 : -70;
+    const wob = 28;
+    const a = el.animate([
+      { transform: `translate3d(${x0}px,${y}px,0) rotate(-8deg)` },
+      { transform: `translate3d(${x0 + (x1 - x0) * 0.25}px,${y - wob}px,0) rotate(8deg)`, offset: 0.25 },
+      { transform: `translate3d(${x0 + (x1 - x0) * 0.5}px,${y + wob}px,0) rotate(-8deg)`, offset: 0.5 },
+      { transform: `translate3d(${x0 + (x1 - x0) * 0.75}px,${y - wob}px,0) rotate(8deg)`, offset: 0.75 },
+      { transform: `translate3d(${x1}px,${y}px,0) rotate(-8deg)` }
+    ], { duration: 2600, easing: 'linear', fill: 'forwards' });
+    a.onfinish = () => el.remove();
+  }
+
+  const taps = [];
+  document.addEventListener('click', e => {
+    const mapEl = e.target.closest('#map');
+    // ignore pins, zoom buttons and other controls
+    if (!mapEl || e.target.closest('.leaflet-marker-icon, .leaflet-control')) return;
+
+    const now = Date.now();
+    // forget taps that are too old or too far from the new one
+    while (taps.length && (now - taps[0].t > 800 ||
+      Math.hypot(e.clientX - taps[0].x, e.clientY - taps[0].y) > 50)) taps.shift();
+    taps.push({ t: now, x: e.clientX, y: e.clientY });
+
+    if (taps.length >= 3) {
+      taps.length = 0;
+      fly(e.clientY);
+    }
+  });
+
+  /* 2. Tap the "ورودی اصلی" pin 4 times */
+  let doorHits = 0, doorTimer;
+  document.addEventListener('click', e => {
+    const pin = e.target.closest('.leaflet-marker-icon');
+    if (!pin) return;
+    if (pin.title !== 'ورودی اصلی') { doorHits = 0; return; }
+    doorHits++;
+    clearTimeout(doorTimer);
+    doorTimer = setTimeout(() => doorHits = 0, 3000);
+    if (doorHits >= 4) {
+      doorHits = 0;
+      toast('بسه دیگه، باز شد! 🚪', 3200);
+      rain(['🚪', '🔑', '✨'], 22);
+    }
+  }, true);
+
+})();
+
+
+
+
+
+
+
+
+
+
+
 // هنگام باز شدن صفحه، اگر کاربر از قبل آفلاین باشد فوراً اطلاع می‌دهیم
 syncNetworkStatus(false);
 
 // گوش دادن به تغییر وضعیت اینترنت در مرورگر
 addEventListener('offline', () => syncNetworkStatus(false));
 addEventListener('online', () => syncNetworkStatus(true));
+
+
