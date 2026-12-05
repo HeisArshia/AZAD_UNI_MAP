@@ -4,7 +4,7 @@
 <img src="icons/icon-512.png" alt="Azad Kerman Campus Map logo" width="120">
 
 # Azad Kerman Campus Map | Rahjoo
-	### نقشه دانشگاه آزاد کرمان | رهجو
+### نقشه دانشگاه آزاد کرمان | رهجو
 
 **An interactive 2D + 3D campus map with walking routes, offline support and QR-code room finding.**
 	Built in Persian (RTL) for students, guests and new arrivals of Islamic Azad University, Kerman Branch.
